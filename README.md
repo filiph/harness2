@@ -3,6 +3,16 @@
   Recursive Agent Harnessing for an Open World
 </h3>
 
+> **Notice regarding this fork (`filiph/harness2`):**
+> This repository is a specialized fork of Harness² designed as a **personal Flutter & Dart harness breeding gym**.
+> It modernizes the runtime to **OpenCode V2** (`opencode v2.4+`), introduces an offline **Discovery → Consolidation → Evaluation → Promotion** breeding cycle for evolving reusable harnesses, adds deterministic replay-based verification checks (`dart analyze`, `flutter test`, diff/trajectory hygiene), and tracks per-rollout efficiency telemetry (tokens, USD, wall time, tool error rates).
+>
+> 🚀 **Getting started with the Flutter gym? See the [Flutter Gym Manual (`gym/README.md`)](gym/README.md).**
+>
+> *(The original upstream documentation is retained below for reference.)*
+
+---
+
 <p align="center">
   <a href="https://arxiv.org/pdf/2610.14224"><img src="https://img.shields.io/badge/Paper-arXiv-EA4335?logo=arxiv&logoColor=white" alt="Paper"></a>
   <a href="https://harness2.github.io"><img src="https://img.shields.io/badge/Website-harness2.github.io-4285F4?logo=googlechrome&logoColor=white" alt="Website"></a>
@@ -50,6 +60,12 @@ Codex executors**, and **JobBench, LAB, and WorkBuddy-Bench**.
 ## Video overview
 
 https://github.com/user-attachments/assets/76b10548-b14b-4c8f-9aa5-a93662df4d56
+
+## Flutter Gym Quickstart (This Fork)
+
+If you are using this repository to breed a personal Flutter/Dart agent harness on OpenCode V2, jump directly to the **[Flutter Gym Manual (`gym/README.md`)](gym/README.md)**. You do not need Docker, Poppler, or Vertex AI setup to run the Flutter gym.
+
+---
 
 ## Contents
 
@@ -128,6 +144,7 @@ selection without model calls.
 
 | Benchmark | Tasks | Install | Guide |
 |---|---|---|---|
+| Flutter Gym | Flutter / Dart engineering | `harness2-setup flutter` | [Flutter Gym Manual](gym/README.md) |
 | JobBench | Professional work | `harness2-setup jb` | [JobBench](docs/BENCHMARKS.md#jobbench) |
 | LAB | Legal work | `harness2-setup lab` | [LAB](docs/BENCHMARKS.md#lab) |
 | WorkBuddy-Bench | Office, web, and code | `harness2-setup wb` | [WorkBuddy](docs/BENCHMARKS.md#workbuddy-bench) |

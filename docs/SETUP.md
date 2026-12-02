@@ -58,6 +58,18 @@ judge's direct providers when their credentials are configured. For WorkBuddy,
 setup generates the Gemini solver and judge routes from these settings; rerun
 setup after changing either model.
 
+### Flutter Gym Credentials (`--bench flutter`)
+
+The Flutter gym in this fork uses OpenCode V2 directly with your configured provider models (e.g. OpenRouter). Set:
+
+```bash
+HARNESS2_SOLVER_MODEL=openrouter/mistralai/mistral-large-4-0#high
+HARNESS2_IMPROVER_MODEL=openrouter/google/gemini-4-neon#xhigh
+OPENROUTER_API_KEY=sk-or-v1-...
+```
+
+No `HARNESS2_JUDGE_MODEL` or Vertex AI credentials are required for the Flutter gym, as it scores using deterministic Dart/Flutter toolchain checks. See the **[Flutter Gym Manual (`../gym/README.md`)](../gym/README.md)**.
+
 ### Authentication alternatives
 
 On a machine with a configured attached service account, Application Default
