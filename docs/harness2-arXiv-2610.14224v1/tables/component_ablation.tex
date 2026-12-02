@@ -1,0 +1,25 @@
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{10pt}
+\renewcommand{\arraystretch}{1.12}
+\caption{\textbf{Value across harness components on WorkBuddy-Bench.}
+Gemini~3.5~Flash under OpenCode. Full uses parallel recursion at $k{=}5$;
+ablations remove component groups from the improved harness without
+rerunning improvement. Prompt$^\ast$ denotes grouped prompt-related
+components; Avg. is the unweighted mean across the three domains.}
+\label{tab:component-ablation}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Configuration} & \textbf{Code} & \textbf{Web} & \textbf{Office} & \textbf{Avg.} \\
+\midrule
+Base harness & 73.4 & 69.9 & 74.0 & 72.4 \\
+\rowcolor{oursbg}
+\ours{} (full) & \textbf{80.8} & \textbf{78.3} & \textbf{83.4} & \textbf{80.8} \\
+\midrule
+\quad w/o prompt$^\ast$ & 78.8 & 76.0 & 83.1 & 79.3 \\
+\quad w/o skills & 77.2 & 71.4 & 77.9 & 75.5 \\
+\quad w/o scripts & 79.3 & 76.0 & 76.0 & 77.1 \\
+\bottomrule
+\end{tabular}
+\end{table}

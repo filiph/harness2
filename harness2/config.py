@@ -130,6 +130,10 @@ def lab_repo() -> Path:
 
 OPENCODE_DIR = DEPENDENCIES / "opencode"
 BUN = DEPENDENCIES / "tools" / "node_modules" / ".bin" / "bun"
+
+# The flutter gym runs the user's installed OpenCode V2 binary, not the pinned V1 checkout.
+FLUTTER_DIR = ROOT / "gym" / "flutter"
+OPENCODE_BIN = env("HARNESS2_OPENCODE_BIN", "opencode")
 LAB_PYTHON = lab_repo() / ".venv" / "bin" / "python"
 LAB_JUDGE_MODEL = (
     "vertex/" + JUDGE_MODEL if JUDGE_MODEL.startswith(("claude", "gemini")) else JUDGE_MODEL
@@ -173,7 +177,11 @@ WB_MAX_TRIALS = {"oc": 2, "cx": 2}
 WB_MODEL_CONNECTION = "local_proxy"
 
 DEFAULT_PROPOSER_CHANNEL = "opencode"
-PROPOSER_MODEL_BY_CHANNEL = {"opencode": IMPROVER_MODEL, "claude_cli": IMPROVER_MODEL}
+PROPOSER_MODEL_BY_CHANNEL = {
+    "opencode": IMPROVER_MODEL,
+    "opencode_v2": IMPROVER_MODEL,
+    "claude_cli": IMPROVER_MODEL,
+}
 PHASE_WIDTH = 2
 TRANSPORT_ATTEMPTS = 2
 PROPOSER_CONCURRENCY = 2
@@ -201,6 +209,7 @@ SCRUB_ENV = frozenset(
         "ANTHROPIC_BEDROCK_BASE_URL",
         "CLAUDE_CODE_USE_BEDROCK",
         "OPENAI_API_KEY",
+        "OPENROUTER_API_KEY",
         "GEMINI_API_KEY",
         "GOOGLE_API_KEY",
         "GOOGLE_GENERATIVE_AI_API_KEY",
@@ -231,6 +240,7 @@ def scrub_env(
 # Anthropic provider reads ANTHROPIC_BASE_URL for gateway routing).
 _PROVIDER_KEYS = {
     "openai": ("OPENAI_API_KEY",),
+    "openrouter": ("OPENROUTER_API_KEY",),
     "anthropic": ("ANTHROPIC_API_KEY", "ANTHROPIC_BASE_URL"),
     "google": ("GOOGLE_API_KEY", "GOOGLE_GENERATIVE_AI_API_KEY", "GEMINI_API_KEY"),
     "amazon-bedrock": (

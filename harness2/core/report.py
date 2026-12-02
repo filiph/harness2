@@ -53,7 +53,7 @@ class Summary:
             return f"  {self.name}: no graded task"
         figures = (
             f"partial {self.score:6.2f}% | pass {self.all_pass:5.1f}%"
-            if bench == "lab"
+            if bench in ("lab", "flutter")
             else f"score {self.score:6.2f}%"
         )
         pick = (

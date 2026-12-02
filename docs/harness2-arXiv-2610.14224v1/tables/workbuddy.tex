@@ -1,0 +1,63 @@
+\begin{table}[!t]
+\centering
+\small
+\caption{
+  \textbf{WorkBuddy-Bench} under two open-source initial harnesses.
+  \textbf{Avg.} is the macro-average of the three domains (SD over runs of
+  the per-run average). \ours{} uses one improvement step at $k{=}1$;
+  \textbf{+ Recursion} gives the change after parallel task-level recursion
+  at $k{=}5$.
+  The \textbf{best} result before recursion is in bold.
+  $^\dagger$Offline method optimized on separate training tasks.
+}
+\label{tab:workbuddy}
+\resizebox{\linewidth}{!}{%
+\setlength{\tabcolsep}{6.0124pt}%
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{clcccccccc}
+\toprule
+\textbf{Models} & \textbf{Method}
+  & \multicolumn{2}{c}{\textbf{Code}}
+  & \multicolumn{2}{c}{\textbf{Web}}
+  & \multicolumn{2}{c}{\textbf{Office}}
+  & \multicolumn{2}{c}{\textbf{Avg.}} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+& & Score & \#Steps & Score & \#Steps & Score & \#Steps & Score & \#Steps \\
+\midrule
+\multirow{12}{*}[-0.55em]{\rotatebox[origin=c]{90}{{\setlength{\fboxsep}{1.5pt}\colorbox{modelbg}{\scriptsize\logo{gemini-color}\,\texttt{\textbf{Gemini 3.5 Flash}}}}}}
+& \logo{opencode}OpenCode & 73.4\std{3.6} & 29.6\std{1.0} & 69.9\std{4.2} & 19.2\std{0.8} & 74.0\std{2.2} & 27.3\std{3.3} & 72.4\std{0.9} & 25.4\std{0.4} \\
+& \logo{google}ReasoningBank & 72.6\std{3.1} & 28.7\std{2.6} & 70.7\std{6.9} & 18.8\std{0.7} & 76.8\std{2.1} & 27.1\std{1.2} & 73.4\std{2.5} & 24.9\std{1.0} \\
+& \logo{stanford}Meta-Harness$^\dagger$ & 75.5\std{1.7} & 31.5\std{0.8} & 75.1\std{0.6} & 26.4\std{1.1} & 78.6\std{1.4} & 28.6\std{2.4} & 76.4\std{0.7} & 28.8\std{0.8} \\
+& \logo{harnessscaling}Harness Scaling & 74.0\std{1.1} & 26.1\std{0.9} & 74.0\std{1.9} & \textbf{16.6}\std{1.5} & 77.9\std{1.3} & \textbf{24.3}\std{1.4} & 75.3\std{0.7} & 22.3\std{0.4} \\
+\cdashline{2-10}\noalign{\vskip 1.5pt}
+& \logo{ours}\ours & \textbf{76.5}\std{1.3} & \textbf{22.8}\std{1.3} & \textbf{76.4}\std{4.5} & 17.7\std{0.7} & \textbf{79.5}\std{3.1} & 25.1\std{1.7} & \textbf{77.5}\std{2.5} & \textbf{21.9}\std{0.4} \\
+& \cellcolor{oursbg}\hspace{0.6em}\textbf{+ Recursion} & \cellcolor{oursbg}+4.3 & \cellcolor{oursbg}$-$0.4 & \cellcolor{oursbg}+1.9 & \cellcolor{oursbg}+0.4 & \cellcolor{oursbg}+3.9 & \cellcolor{oursbg}$-$2.2 & \cellcolor{oursbg}+3.3 & \cellcolor{oursbg}$-$0.8 \\
+\cmidrule[\heavyrulewidth]{2-10}
+& \logo{codex-color}Codex & 74.0\std{1.7} & 31.8\std{0.9} & 72.5\std{1.2} & 22.6\std{0.9} & 77.0\std{2.2} & 30.6\std{1.2} & 74.5\std{1.6} & 28.3\std{0.7} \\
+& \logo{google}ReasoningBank & 73.5\std{3.3} & 32.8\std{1.7} & 65.7\std{2.2} & 22.7\std{2.2} & 78.4\std{0.9} & 32.1\std{2.3} & 72.5\std{2.2} & 29.2\std{1.1} \\
+& \logo{stanford}Meta-Harness$^\dagger$ & 74.6\std{3.3} & 33.5\std{1.1} & 67.8\std{1.5} & 22.1\std{2.8} & 77.6\std{1.6} & 30.1\std{1.9} & 73.3\std{0.8} & 28.6\std{1.2} \\
+& \logo{harnessscaling}Harness Scaling & 75.5\std{2.1} & 32.4\std{0.6} & 69.3\std{3.8} & 23.5\std{0.9} & 76.7\std{3.8} & 34.0\std{2.6} & 73.8\std{1.7} & 30.0\std{1.0} \\
+\cdashline{2-10}\noalign{\vskip 1.5pt}
+& \logo{ours}\ours & \textbf{79.4}\std{3.6} & \textbf{26.6}\std{2.8} & \textbf{74.7}\std{3.8} & \textbf{19.5}\std{1.1} & \textbf{78.5}\std{2.4} & \textbf{25.6}\std{1.3} & \textbf{77.5}\std{2.0} & \textbf{23.9}\std{0.6} \\
+& \cellcolor{oursbg}\hspace{0.6em}\textbf{+ Recursion} & \cellcolor{oursbg}+1.6 & \cellcolor{oursbg}$-$2.0 & \cellcolor{oursbg}+2.6 & \cellcolor{oursbg}0.0 & \cellcolor{oursbg}+4.3 & \cellcolor{oursbg}+1.3 & \cellcolor{oursbg}+2.9 & \cellcolor{oursbg}$-$0.2 \\
+\midrule
+\multirow{12}{*}[-0.55em]{\rotatebox[origin=c]{90}{{\setlength{\fboxsep}{1.5pt}\colorbox{modelbg}{\scriptsize\logo{glm_logo}\,\texttt{\textbf{GLM-5}}}}}}
+& \logo{opencode}OpenCode & 58.4\std{5.2} & 19.2\std{1.8} & 59.2\std{6.9} & 9.2\std{1.2} & 75.1\std{3.2} & \textbf{12.0}\std{1.1} & 64.2\std{1.4} & 13.5\std{0.5} \\
+& \logo{google}ReasoningBank & 63.3\std{4.3} & 18.6\std{0.6} & 61.4\std{4.2} & 10.3\std{2.5} & 72.0\std{0.9} & 14.3\std{0.4} & 65.6\std{1.2} & 14.4\std{0.7} \\
+& \logo{stanford}Meta-Harness$^\dagger$ & 69.0\std{1.2} & 22.4\std{1.6} & 61.9\std{4.1} & 10.0\std{1.9} & 78.1\std{1.3} & 13.6\std{1.7} & 69.7\std{0.6} & 15.3\std{1.5} \\
+& \logo{harnessscaling}Harness Scaling & 60.3\std{2.6} & 16.0\std{2.6} & 63.4\std{2.2} & \textbf{9.0}\std{1.2} & 79.8\std{3.0} & 12.8\std{1.1} & 67.8\std{1.3} & \textbf{12.6}\std{1.1} \\
+\cdashline{2-10}\noalign{\vskip 1.5pt}
+& \logo{ours}\ours & \textbf{77.1}\std{2.7} & \textbf{14.8}\std{2.1} & \textbf{69.1}\std{3.3} & 11.0\std{2.0} & \textbf{80.8}\std{2.6} & 15.2\std{1.8} & \textbf{75.7}\std{2.2} & 13.7\std{0.2} \\
+& \cellcolor{oursbg}\hspace{0.6em}\textbf{+ Recursion} & \cellcolor{oursbg}+4.8 & \cellcolor{oursbg}$-$5.5 & \cellcolor{oursbg}+5.3 & \cellcolor{oursbg}$-$0.2 & \cellcolor{oursbg}+1.7 & \cellcolor{oursbg}$-$2.3 & \cellcolor{oursbg}+3.9 & \cellcolor{oursbg}$-$2.7 \\
+\cmidrule[\heavyrulewidth]{2-10}
+& \logo{codex-color}Codex & 56.8\std{2.7} & 28.5\std{1.8} & 59.6\std{1.0} & 18.0\std{0.9} & 76.9\std{2.4} & 23.4\std{1.4} & 64.4\std{1.2} & 23.3\std{0.3} \\
+& \logo{google}ReasoningBank & 50.2\std{3.8} & 24.9\std{0.6} & 66.3\std{2.5} & \textbf{17.5}\std{1.6} & 75.8\std{4.2} & \textbf{20.9}\std{0.5} & 64.1\std{0.9} & \textbf{21.1}\std{0.7} \\
+& \logo{stanford}Meta-Harness$^\dagger$ & \textbf{76.8}\std{1.9} & 33.0\std{2.1} & 67.8\std{4.1} & 24.7\std{0.5} & 77.9\std{2.8} & 31.4\std{2.8} & 74.2\std{1.6} & 29.7\std{1.2} \\
+& \logo{harnessscaling}Harness Scaling & 49.5\std{3.9} & 24.2\std{1.0} & 60.9\std{1.7} & 18.9\std{1.4} & 78.2\std{2.4} & 22.0\std{2.8} & 62.9\std{1.3} & 21.7\std{1.2} \\
+\cdashline{2-10}\noalign{\vskip 1.5pt}
+& \logo{ours}\ours & 74.9\std{1.5} & \textbf{19.7}\std{1.3} & \textbf{70.0}\std{4.3} & 22.4\std{2.2} & \textbf{81.1}\std{2.0} & 21.8\std{1.5} & \textbf{75.3}\std{1.3} & 21.3\std{1.3} \\
+& \cellcolor{oursbg}\hspace{0.6em}\textbf{+ Recursion} & \cellcolor{oursbg}+2.3 & \cellcolor{oursbg}$-$1.4 & \cellcolor{oursbg}+3.3 & \cellcolor{oursbg}$-$2.5 & \cellcolor{oursbg}+3.2 & \cellcolor{oursbg}+0.1 & \cellcolor{oursbg}+3.0 & \cellcolor{oursbg}$-$1.3 \\
+\bottomrule
+\end{tabular}
+}%
+\end{table}

@@ -1,0 +1,58 @@
+\section{Experiments}
+\label{sec:experiments}
+
+
+\subsection{Experiment Setup}
+\label{sec:setup-exp}
+\noindent\textbf{Benchmarks.}
+We evaluate on three benchmarks from distinct professional domains.
+\textbf{WorkBuddy-Bench}~\citep{workbuddy2026} covers office-style deliverables
+in three domains (Code, Web, Office). \textbf{JobBench}~\citep{jobbench2026}
+targets end-to-end professional job tasks with long executions.
+\textbf{LAB}~\citep{harveylab2026} is a legal-work benchmark; following its protocol we report \emph{Partial}, the
+per-criterion pass rate. Main tables report means and standard deviations
+over three runs, each with a shuffled task order; the
+\textbf{+~Recursion} rows report changes in means.
+We also report \#Steps, the number of execution steps per task,
+so that score changes can be read against how much execution they required. More details about the benchmarks are in Appendix~\ref{app: benchmarks}.
+
+\noindent\textbf{Baselines.}
+The baselines cover offline harness optimization, retrieval-only reasoning memory, and
+per-task test-time harness evolution. \emph{Base harness} runs the initial harness
+unchanged. \emph{ReasoningBank}~\citep{ouyang2026reasoningbank} keeps the
+harness fixed and retrieves distilled strategies from past trajectories back
+into context. \emph{Meta-Harness}~\citep{lee2026metaharness} searches harness
+code offline against a training split and deploys the best one.
+\emph{Harness Scaling}~\citep{wang2026rethinking} revises the harness for
+each evaluation instance by spending additional inference budget on revision
+without carrying state across instances. More details about these baselines are in Appendix~\ref{app: baselines}.
+
+\noindent\textbf{Implementation Details.}
+Gemini~3.5~Flash \citep{gemini35} and GLM-5~\citep{glm5}
+are frozen executors under the off-the-shelf OpenCode~\citep{opencode} and
+Codex~\citep{codex} harnesses. The same improvement step applies to all four
+configurations per benchmark. The default harness
+editor is Claude~Opus~4.8~\citep{opus48} running under OpenCode. Main tables
+report \ours{} with a single improvement step ($k{=}1$);
+\textbf{+~Recursion} applies parallel task-level recursion at $k{=}5$. The
+harness improvement library starts empty for each benchmark stream and is updated
+after each task. Appendices~\ref{app: implementation_details} and~\ref{app: prompt}
+provide implementation details and stage prompts.
+
+\FloatBarrier
+\Needspace{5\baselineskip}
+\subsection{Main Results}
+\label{sec:main}
+
+Tables~\ref{tab:workbuddy} and~\ref{tab:jobbench_lab} report the primary scores for each benchmark across all evaluated configurations.
+\input{tables/workbuddy}
+\input{tables/jobbench_lab}
+
+\noindent\textbf{\ours{} delivers consistent gains across models and benchmarks.}
+A single improvement step improves both GLM-5 and Gemini~3.5~Flash under OpenCode and Codex. On WorkBuddy-Bench, \ours{} raises GLM-5's average score by 11.5 points under OpenCode, the largest one-step improvement over the base harness on this benchmark. The same pattern extends to JobBench and LAB, where gains reach 4.5 points and 11.8 percentage points in Partial pass rate, respectively. By contrast, ReasoningBank falls as much as 6.6 points below the base harness on coding tasks. Harness Scaling underperforms the base in seven of the twelve benchmark--configuration pairs. \ours{} exceeds the compared baselines on WorkBuddy-Bench Avg. and JobBench Score in all four configurations; on LAB Partial, Meta-Harness leads for Gemini~3.5~Flash under~Codex.
+
+\noindent\textbf{Weaker executors benefit more on WorkBuddy-Bench and LAB.}
+Under both initial harnesses, GLM-5 receives larger absolute gains than Gemini~3.5~Flash on WorkBuddy-Bench and LAB. On WorkBuddy-Bench, a single step lifts GLM-5 to 75.7 with OpenCode and 75.3 with Codex, surpassing the corresponding base Gemini scores of 72.4 and 74.5. On JobBench, Gemini instead gains 4.5 and 1.4 points under OpenCode and Codex, compared with GLM-5's 3.6 and 1.2. A weaker model with an improved harness can thus outperform a stronger one with its original harness.
+
+\noindent\textbf{Task-level recursion extends the gains across initial harnesses.}
+Parallel task-level recursion at $k{=}5$ adds a further 2.9 to 3.9 points on WorkBuddy-Bench, 3.0 to 4.2 points on JobBench, and 2.6 to 6.7 percentage points in LAB's Partial pass rate over a single step. On JobBench, the initial OpenCode--Codex gaps of 2.4 points for Gemini and 3.0 for GLM-5 both shrink to 0.5. On WorkBuddy-Bench, Gemini's gap falls from 2.1 to 0.4, whereas GLM-5's increases from 0.2 to 1.3. Recursion therefore does not uniformly close the gap between initial harnesses.

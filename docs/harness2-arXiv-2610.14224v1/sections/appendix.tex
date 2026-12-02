@@ -1,0 +1,517 @@
+
+
+\section{Comparison of Harness Improvement Methods}\label{app: positioning}
+
+
+\subsection{Comparison Criteria}\label{app:comparison-criteria}
+
+Table~\ref{tab:positioning} compares six dimensions: \emph{Object},
+\emph{Stage}, \emph{Label}, \emph{Streaming}, \emph{Scaling}, and
+\emph{Improver Update}.
+
+\noindent\textbf{Object.}
+Automatic improvement ranges from prompts and
+workflows~\citep{khattab2024dspy,agrawal2025gepa,zhang2025aflow}
+to memories and skills~\citep{ouyang2026reasoningbank,wei2026evoharness},
+and complete executable harnesses~\citep{lee2026metaharness,lin2026agentic}.
+Component-level methods modify selected parts of an agent; harness-level
+methods can jointly revise context management, tools, and control flow.
+\ours{} distinguishes the \emph{execution harness}, which governs
+task execution, from the \emph{improvement harness}, which guides
+the agent responsible for harness refinement.
+
+\noindent\textbf{Stage.}
+Representative offline methods repeatedly evaluate candidate harnesses
+on fixed benchmark tasks used as training or development
+resources~\citep{lee2026metaharness,lin2026agentic}.
+Optimization targets a predefined task distribution before deployment.
+These harnesses may transfer, but offline search does not incorporate
+requirements first encountered during deployment.
+Offline preparation can also support test-time adaptation (\emph{Both}):
+MemoHarness builds a diagnostic experience bank for later case-specific
+edits~\citep{huang2026memoharness}, while concurrent methods train
+harness editors or generators~\citep{shao2026harnessr1,zhang2026jitagent}.
+\ours{} instead learns from arriving deployment tasks, starting with
+an empty improvement library that is updated after each task.
+
+\noindent\textbf{Label.}
+Ground-truth answers, task scores, and verifier outcomes provide
+external correctness supervision. Model judgments and execution
+traces can guide revision without establishing correctness.
+RHI uses pairwise output judgments~\citep{lee2026rhi}; TTHE uses
+execution-derived proxies, including public tests when
+available~\citep{nie2026tthe}.
+\emph{Label} records external correctness feedback used for improvement
+at either stage, excluding self-judgments and evaluation-only labels.
+Label-free deployment therefore need not mean label-free preparation.
+Feedback can also be delayed: Adaptive Auto-Harness uses outcomes
+revealed after tasks resolve~\citep{liu2026adaptiveah}, but task completion
+does not guarantee a subsequent correctness label.
+\ours{} uses behavioral contrasts without immediate or delayed
+correctness labels. Benchmark scores are reserved for evaluation.
+
+\noindent\textbf{Streaming.}
+Online adaptation can process requests individually or in batches.
+TTHE evaluates candidates on an unlabeled batch and carries the
+selected harness into the next batch~\citep{nie2026tthe}.
+\emph{Streaming} includes such one-pass batch protocols as well as
+task-by-task updates. Repeated execution of the current task or batch
+is allowed, but replay of completed tasks is not. A single continuous
+episode alone does not establish this task-stream protocol.
+\ours{} processes tasks individually: future requests are unavailable,
+completed tasks are not replayed, and the current task may be executed
+repeatedly within its budget. Earlier harnesses and experience remain
+available without rerunning their source tasks.
+
+\noindent\textbf{Scaling.}
+Without correctness labels, additional test-time computation offers
+a natural way to seek better performance through exploration and
+self-assessment. This computation can generate alternative outputs,
+refine trajectories, or search over harness changes.
+ReasoningBank uses parallel and sequential exploration to improve
+memory curation~\citep{ouyang2026reasoningbank}; Harness Scaling
+allocates computation to task-specific harness
+revision~\citep{wang2026rethinking}.
+\ours{} scales harness refinement through parallel and sequential
+recursion. Parallel recursion composes changes from multiple candidates
+and their execution evidence; sequential recursion carries the refined
+harness and accumulated evidence into the next step.
+This exploration also supplies experience for the improvement harness;
+we examine both current-task gains and benefits to future harnessing.
+\emph{Scaling} records an explicit test-time scaling study, not just
+an adjustable iteration count. Performance gains alone do not establish
+computational efficiency.
+
+\Needspace{3\baselineskip}
+\noindent\textbf{Improver Update.}
+This column counts persistent updates to editor parameters, instructions,
+or experience about generating and assessing revisions, beyond changes
+to the execution artifact. Merely supplying the current artifact to
+an editor does not count. Evo-Harness reads existing skills during
+curation, but does not report retaining edit-process experience or
+updating the curator's strategy~\citep{wei2026evoharness}.
+Meta-Harness and MemoHarness retain search or diagnostic experience
+for later edits~\citep{lee2026metaharness,huang2026memoharness};
+Adaptive Auto-Harness maintains a cross-cycle improvement workspace
+with delayed outcome feedback~\citep{liu2026adaptiveah};
+concurrent methods train editors or revise evolution
+strategies~\citep{shao2026harnessr1,zhang2026jitagent,zhou2026hsi}.
+\emph{Stage} and \emph{Label} specify timing and supervision;
+a check records an update mechanism, not verified gains in improvement ability.
+\ours{} updates its improvement harness after each task using adopted
+harnesses and lessons from candidate executions and composition decisions,
+without correctness labels. Model weights and the improvement algorithm
+remain fixed.
+Figure~\ref{fig:transfer} tests whether greater task-level exploration
+also improves future harnessing.
+
+Our distinction lies in combining label-free task-stream refinement of
+both harnesses with learning from task-level exploration, rather than
+in streaming, experience reuse, or improver updates alone.
+\input{tables/positioning}
+
+\section{Benchmarks}\label{app: benchmarks}
+
+\noindent\textbf{WorkBuddy-Bench}~\citep{workbuddy2026} contains three domains
+as separate datasets: Code ($80$ tasks over five role categories: developer,
+algorithms, product, operations, and QA), Web ($70$ tasks over seven
+categories such as page interaction, data visualization, and document
+conversion), and Office ($50$ tasks over data-file operations, document
+operations, and workspace automation). Each dataset is split in half by
+category, and we report on the test halves ($40/35/25$ tasks). Tasks run in
+the benchmark's containers; the executor's harness is mounted into the
+container and every rollout is a fresh container. Grading is the benchmark's
+composite verifier: deterministic checks (hidden tests, file and structure
+checks) combined with LLM and VLM judge items, with Gemini~3.5~Flash as the
+judge model where one is needed; the score of a task is the fraction of its
+checks that pass. The verifier never exposes its expected values to any
+model in our pipeline.
+
+\noindent\textbf{JobBench}~\citep{jobbench2026} contains $65$ professional
+tasks, each with input documents and a set of requested deliverables, grouped
+into seven occupational domains. We use a frozen $31/34$ split and report on
+the $34$ test tasks. Deliverables are judged against a weighted rubric by
+Claude~Opus~4.8; the task score is the total weighted score over the maximum
+score, which is the benchmark's own metric. The rubric is never
+shown to the executor, the editor, or the selector.
+
+\noindent\textbf{LAB}~\citep{harveylab2026} is Harvey's Legal Agent Benchmark:
+$1{,}251$ legal tasks across $24$ practice areas and four work types (analyse,
+draft, review, research), each scored by an LLM judge against per-task
+criteria, with no executable check. We follow the split of the
+harness-optimization study~\citep{niklaus2026_don_t_train_the_model_evolve_the_harness}, which applied
+Meta-Harness to LAB and froze two disjoint sets: a $100$-task held-out
+\emph{test} set, stratified by practice area and forced to cover all four
+work types and the full range of context sizes (including one matter above
+a million tokens), and a $24$-task \emph{dev} set with one task per practice
+area for fast iteration. Every LAB number in this paper is on the $100$ test
+tasks, which each method processes as one stream; the $24$ dev tasks are used
+only by Meta-Harness as its search set. Tasks are judged by Claude~Sonnet~4.6,
+and we report the per-criterion pass rate (\emph{Partial}).
+
+The train halves of WorkBuddy-Bench and JobBench are used by Meta-Harness
+alone, as its offline setting. \ours{} and the other baselines never
+use them: they process the test tasks as a stream, starting from an empty
+library or memory. Each reported score is the mean over three independent
+streams, and \#Steps is the number of model turns in the executor's session.
+
+\section{Baselines}\label{app: baselines}
+
+All baselines use the same frozen executor and initial harness,
+process the same test stream, and are evaluated by the same judge.
+Revision and reflection use Claude~Opus~4.8, matching our editor.
+
+\noindent\textbf{Best-of-$k$.} We execute the base harness independently
+$k$ times on each task. The same selector used by \ours{} chooses one
+deliverable to submit without access to scores.
+
+\noindent\textbf{ReasoningBank}~\citep{ouyang2026reasoningbank}. The harness
+is never modified. Before each task, the memory items of the most similar
+past task in the same domain (at most three, retrieved by embedding
+similarity with \texttt{gemini-embedding-001}) are prepended to the task
+prompt. After the task, an answer-free self-judge labels the rollout a success
+or failure and the paper's success and failure distillation prompts extract
+up to three title--description--content items from the full trajectory into
+the domain's bank. At $k>1$ we use the paper's
+memory-aware test-time scaling: $k$ rollouts under the same retrieved memory,
+best-of-$k$ selection over the deliverable text, and contrastive
+distillation over all $k$ labelled trajectories.
+
+\noindent\textbf{Harness Scaling}~\citep{wang2026rethinking}. We port the
+reference implementation's per-task, verifier-blind revision loop to the
+same editable components used by \ours{}. For each task
+in isolation: one base rollout as evidence; then, for $k$ iterations, a
+single revision session that sees the task, every trajectory so far, and the
+current tree, and must rewrite the tree (an empty edit is retried once); the
+revised tree is rolled once as the next iteration's evidence, and the tree
+after the last iteration is deployed. There is no scope split, no
+aggregation, no library, and the revision session never sees a score. At
+$k{=}1$ this is one base rollout, one revision, one deployment. When the
+deployment produces no output, the base run is submitted instead.
+
+\noindent\textbf{Meta-Harness}~\citep{lee2026metaharness}. The reference
+implementation optimizes a harness offline and deploys it unchanged on the
+test stream. Each iteration proposes candidate trees from the current
+frontier, validates them, evaluates each on the whole search set, and
+accepts the best only if it beats the frontier by a margin; every candidate,
+accepted or not, is distilled into a lessons file the next round reads. On
+WorkBuddy-Bench and JobBench, the search set is the training half pooled across categories
+($10$ iterations, $2$ candidates per iteration, $3$ replicates per task,
+margin $0.01$); on LAB it is the $24$-task development set ($10$ iterations,
+$2$ candidates, $3$ replicates, margin $0.01$).
+
+\section{Implementation Details}\label{app: implementation_details}
+
+We describe the executors and initial harnesses, improvement sessions,
+and editable components used in our experiments.
+
+\subsection{Executors and Initial Harnesses}\label{app: executors}
+
+The executor is a frozen model inside an off-the-shelf coding agent, and the
+initial harness is that agent's stock configuration extended with the
+benchmark's reference instructions. Under OpenCode~\citep{opencode} the
+editable surface is the component tree of Table~\ref{tab:components}: four
+always-on files (system prompt, guardrails, memory, tool guidance), skills
+loaded on demand through the agent's \texttt{skill} tool with scripts carried
+alongside them, subagents invoked through the \texttt{task} tool, standalone
+scripts run through the shell, and TypeScript plugins that act inside the
+tool loop. Under Codex~\citep{codex} the always-on text lives in
+\texttt{AGENTS.md} and the on-demand components are the same. In the stock
+harness the always-on files are empty apart from the benchmark's instructions
+and every on-demand directory contains only a placeholder that names the
+lever; the placeholder is what lets the editor discover a component exists.
+Each rollout is capped at $200$ model turns and $3{,}600$ seconds
+(WorkBuddy-Bench uses its container timeout at twice the benchmark default)
+and runs with no memory of other tasks.
+
+\subsection{Improvement Sessions and Library Configuration}\label{app: ours_config}
+
+\noindent\textbf{Roles.} The editor and the selector are Claude~Opus~4.8
+running as an agentic session under OpenCode at high reasoning effort. Every
+session receives its evidence as files in a working directory rather than
+inlined in a prompt. A guard refuses to hand
+over any working directory that contains a grader verdict, rubric, or score.
+A session that returns an invalid tree (a skill with no trigger sentence, a
+script that does not compile, a helper a skill invokes but does not ship) is retried once with the validator's
+message; if it fails again the stage inherits the tree it started from, and
+the fallback is recorded.
+
+\noindent\textbf{Library.} Each benchmark domain has its own library
+directory. Tasks run sequentially within each domain and can read earlier
+entries. An entry is the full adopted
+tree of a task plus an \texttt{EXPERIENCE.md},
+which records why the harness was chosen and what recurring weakness it
+addressed; an index lists every entry. Executable components are retained
+rather than summarised as prose.
+
+\subsection{Editable Harness Components}\label{app:components}
+\input{tables/components}
+\FinishWrap
+\FloatBarrier
+
+\clearpage
+\section{Supplementary Experiments and Analyses}
+\label{app: additional_analysis}
+
+We first examine the contributions of individual harness components and
+the reuse of accumulated experience. We then evaluate cross-model
+transfer, tool-use reliability, and alternative production harnesses,
+before presenting failure analyses and qualitative cases.
+
+\subsection{Contributions of Harness Components}
+\label{app: component-ablation}
+
+We remove prompt-related components, skills, or scripts from the already
+improved harness and reevaluate it without rerunning improvement
+(Table~\ref{tab:component-ablation}). This tests the contribution of
+retained components, rather than the ability to compensate for their
+absence during improvement.
+
+\input{tables/component_ablation}
+
+The full harness outperforms every ablation in all three domains.
+Removing skills causes the largest loss on Code and Web ($3.6$ and
+$6.9$ points), while removing scripts has the largest effect on Office
+($7.4$ points). On the three-domain average, the skills, scripts, and
+prompt-group ablations lose $5.3$, $3.7$, and $1.5$ points, respectively.
+Every ablated harness still exceeds the base. The results support
+contributions from multiple component groups, but do not establish
+additive effects.
+
+\FinishWrap
+\FloatBarrier
+\subsection{Reuse of Harnesses and Improvement Experience}
+\label{app: library-reuse}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/library_reuse.pdf}
+\caption{\textbf{Library provenance and the distribution of edits.}
+Left: modified components compared with the library snapshot available
+during refinement. Containment measures the share of non-boilerplate
+lines found in a library entry for the same component. Lines common to
+more than a fifth of a benchmark's adopted harnesses are excluded.
+Right: edit distribution across components.}
+\label{fig:library-reuse}
+\end{figure}
+
+\noindent\textbf{What the Library Carries.}
+Figure~\ref{fig:library-reuse} compares each modified component against
+the library snapshot available during refinement. Library provenance is
+present in $22\%$ of modified files on LAB and WB-office and $47\%$ on
+JobBench. Only $2$--$10\%$ of modified files retain at least half their
+lines from an entry, indicating that adaptation is more common than
+extensive copying. Skills and scripts account for roughly half the
+edits on each benchmark. These measurements show how existing harnesses
+are reused alongside the experience that guides their refinement.
+
+\Needspace{18\baselineskip}
+\begin{wrapfigure}{r}{0.6\textwidth}
+\vspace{-0.6\baselineskip}
+\centering
+\includegraphics[width=\linewidth]{figures/loo_library.pdf}
+\caption{\textbf{Leave-one-out reuse.} Each task is re-run with its
+own entry excluded from the completed library. Annotations show gains
+over the original online run at $k{=}1$.}
+\label{fig:loo-library}
+\vspace{-0.4\baselineskip}
+\end{wrapfigure}
+
+\noindent\textbf{Leave-One-Out Re-run.}
+After the stream completes, each task is re-run with its own entry
+removed from the library (Figure~\ref{fig:loo-library}). Scores rise
+from $77.5$ to $79.4$ on WorkBuddy-Bench and from $36.0$ to $37.7$ on
+JobBench. The re-run can access entries from both earlier and later
+tasks, so this is an offline reuse analysis rather than an estimate
+of online gains. Repeated execution may also contribute to
+the~difference.
+
+\FinishWrap
+\FloatBarrier
+\subsection{Transfer Across Executor Models}
+\label{app: cross-model}
+
+We test whether a harness refined for one executor remains useful
+when deployed with a different model, without further adaptation.
+
+\begin{wrapfigure}{r}{0.6\textwidth}
+\vspace{-0.6\baselineskip}
+\centering
+\includegraphics[width=\linewidth]{figures/cross_model_transfer.png}
+\caption{\textbf{Cross-model transfer on WorkBuddy-Bench.} The harness
+refined for Gemini~3.5~Flash under OpenCode is applied unchanged to
+GLM-5, Gemini~3.7~Flash, and Claude~Opus~4.8, and compared with each
+executor's base harness. Annotations show the score gain.}
+\label{fig:cross-model}
+\vspace{-0.4\baselineskip}
+\end{wrapfigure}
+
+Figure~\ref{fig:cross-model} applies a harness refined for
+Gemini~3.5~Flash to three other executors without further adaptation.
+All three improve on both Code and Office. GLM-5 gains $17.3$ points
+on Code ($58.5\!\to\!75.8$), while Gemini~3.7~Flash gains $0.3$ on
+Code and $6.4$ on Office. Opus~4.8 gains $2.6$ and $1.1$ points.
+The gains show that adopted harnesses can transfer across models,
+although the benefit varies substantially with the executor and
+domain. This complements the same-model refinement experiment in
+Figure~\ref{fig:same-model}.
+
+\FinishWrap
+\FloatBarrier
+\Needspace{17\baselineskip}
+\subsection{Tool-Use Reliability}
+\label{app: tool-use}
+
+\input{tables/tool_use}
+
+Table~\ref{tab:tool-use} reports tool-call frequency and error rates
+before and after one improvement step. Error rates fall on all three
+benchmarks, most on JobBench ($14.4\%\!\to\!9.1\%$). The number of
+calls decreases on WorkBuddy-Bench but increases on JobBench and LAB.
+These results distinguish more reliable tool use from fewer calls;
+refinement can improve performance without shortening execution.
+
+\FinishWrap
+\FloatBarrier
+\subsection{Comparison with Production Harnesses}
+\label{app: production-harnesses}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/harness_comparison.png}
+\caption{\textbf{Comparison with production harnesses on WorkBuddy-Bench.}
+Gemini~3.5~Flash under CodeBuddy, OpenCode, Codex, and Claude Code,
+each left unchanged, versus \ours{} starting from OpenCode at $k{=}5$.
+Annotations give the gain over the strongest fixed harness per domain.}
+\label{fig:harness-comparison}
+\end{figure}
+
+No fixed harness leads on every domain: Claude Code performs best on
+Code and Office, while Codex leads on Web (Figure~\ref{fig:harness-comparison}).
+Starting from OpenCode, \ours{} exceeds the strongest fixed alternative
+by $4.6$, $5.8$, and $4.9$ points on Code, Web, and Office.
+The corresponding gains over its own starting harness are $7.4$,
+$8.4$, and $9.4$ points. This comparison shows the benefit of refining
+an existing harness, while noting that refinement uses additional
+test-time compute.
+
+\FinishWrap
+\FloatBarrier
+\subsection{Failure Analysis}
+\label{app: failures}
+
+Figure~\ref{fig:failure-cards} groups nine regressions into three
+categories. First, selection can prefer a weaker candidate: on
+WB-code, an output scoring $55$ is chosen over one scoring $95$;
+on LAB, narrower coverage reduces the score from $54$ to $26$.
+Second, an incorrect premise can propagate across candidates.
+A literal-key requirement or an unchecked cache assumption leads
+to losses of $2$--$11$ points. Third, outcome variability, missing
+judge verdicts, and edits that do not address the evaluated criteria
+complicate attribution of the remaining regressions.
+These cases motivate selection that better balances coverage and
+precision, probes that challenge shared assumptions, and repeated
+executions to distinguish editing effects from outcome variation.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{figures/failure_cards.pdf}
+\caption{\textbf{Failure cases in recursive harnessing.} Nine results
+below their references, grouped by candidate selection, restrictive
+edits, and other execution or evaluation effects. The scores are
+retrospective evaluations and are not available to the pipeline.}
+\label{fig:failure-cards}
+\end{figure}
+
+\FinishWrap
+\FloatBarrier
+
+\subsection{Qualitative Case Studies}\label{app: case_studies}
+Figures~\ref{fig:case-wbcode}--\ref{fig:case-jbhooks} complement the JobBench
+example in Figure~\ref{fig:case-jobbench}. We present the three WorkBuddy-Bench domains,
+followed by LAB and a JobBench case that modifies all eight components.
+Each figure reads from left to right: the reference behavior, the composed
+harness with edited components highlighted, and the re-run outcome.
+The cases illustrate how the diagnosed behavior determines which components
+are changed, from a single tool-guidance file to coordinated runtime edits.
+
+\begingroup
+\setlength{\intextsep}{8pt}
+\captionsetup{skip=6pt}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/case_wbcode.pdf}
+\caption{\textbf{WorkBuddy-Bench, Code.} The reference emits calls as plain text without running tools. A tool-guidance edit forbidding pseudo-calls raises the score from $60.0$ to $100.0$.}
+\label{fig:case-wbcode}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/case_wboffice.pdf}
+\caption{\textbf{WorkBuddy-Bench, Office.} The reference aggregates at the wrong grain and no channel row matches the key; a skill pins the grain and the derived fields, and a guardrail treats inputs as read-only and applies the stated cleaning rules before aggregating ($23.6\to100.0$).}
+\label{fig:case-wboffice}
+\end{figure}
+
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/case_wbweb.pdf}
+\caption{\textbf{WorkBuddy-Bench, Web.} Page state is frozen at first render, so remapping and export go stale; a skill models the state the specification names and re-derives it on every change, a script checks the artifact opens offline, and a guardrail forbids network dependencies ($64.0\to100.0$).}
+\label{fig:case-wbweb}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/case_lab.pdf}
+\caption{\textbf{LAB, arbitration.} Markup is left in Word\textquotesingle s track-changes layer, so read as text the document shows only the accepted wording; a skill records deletions and insertions as in-body character markup, and a guardrail loads it for redline tasks ($44.4\to94.5$).}
+\label{fig:case-lab}
+\end{figure}
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/case_jbhooks.pdf}
+\caption{\textbf{JobBench, social-science research assistant, all eight components written.} With Claude~Opus~5 as executor and editor, research expands to fill the budget and files stay unwritten near the deadline; the composed harness adds, among other edits, a plugin that appends a warning to tool results after a fixed number of calls without an artifact, a subagent that returns citable tables in its own context, and durable domain memory ($72.0\to100.0$).}
+\label{fig:case-jbhooks}
+\end{figure}
+\endgroup
+
+\FinishWrap
+\FloatBarrier
+\section{Limitations}\label{app:limitations}
+
+\noindent\textbf{Cost of recursive refinement.}
+\ours{} requires additional executions and editor sessions to propose,
+probe, and compose harness changes. Increasing the recursion budget
+therefore adds inference cost. Parallel sessions can reduce latency when
+resources permit, but do not eliminate this additional computation.
+Our experiments characterize this trade-off over a bounded range of
+budgets rather than establishing a universally optimal allocation.
+
+\noindent\textbf{Execution-based feedback.}
+Without ground-truth supervision, refinement relies on behavioral
+contrasts and model judgment. These signals help assess the effects
+of a proposed change, but remain sensitive to execution variability
+and shared model biases. They do not guarantee correctness or establish
+that an adopted change will transfer to a different task.
+
+\section{Future Directions}\label{app:future-directions}
+
+\noindent\textbf{Managing the improvement harness.}
+The current improvement harness retains adopted harnesses and experience
+in a simple indexed library. As this library grows, future work could
+consolidate overlapping components, revise outdated experience, and
+refine retrieval according to the current task and available evidence.
+Such management could keep the improvement harness compact and relevant
+while preserving the context needed to reuse earlier discoveries.
+
+\noindent\textbf{Adaptive recursion.}
+We currently specify the recursion form and budget in advance. Future
+work could allocate exploration according to task difficulty and the
+relevance of prior experience, or stop when additional probes yield
+little new evidence. This could balance the cost of current refinement
+with the value of the experience it provides for future harnessing.
+
+\input{sections/appendix_prompts}

@@ -30,7 +30,7 @@ from .tree import SurfaceSpec
 
 ModelId = str
 
-CHANNELS = ("claude_cli", "opencode")
+CHANNELS = ("claude_cli", "opencode", "opencode_v2")
 
 
 @dataclass(frozen=True)
@@ -73,9 +73,9 @@ def resolve_channel_model(
         if use_default:
             return ChannelSpec(kind, "", effort=effort, steps=steps, timeout=timeout)
         raise ValueError("model override must not be empty")
-    if kind == "opencode" and "/" not in model:
+    if kind in ("opencode", "opencode_v2") and "/" not in model:
         raise ValueError(
-            f"opencode channel needs a provider-prefixed model id "
+            f"{kind} channel needs a provider-prefixed model id "
             f"in HARNESS2_IMPROVER_MODEL or HARNESS2_SOLVER_MODEL, got {model!r}"
         )
     if kind == "claude_cli" and "/" in model:
@@ -103,9 +103,10 @@ class BenchPrompts:
     prompt_pack: str = "adapt"
 
     def __post_init__(self) -> None:
-        if self.prompt_pack not in ("adapt", "tts"):
+        if self.prompt_pack not in ("adapt", "tts", "breed"):
             raise ValueError(
-                f"BenchPrompts.prompt_pack must be 'adapt' or 'tts', got {self.prompt_pack!r}"
+                f"BenchPrompts.prompt_pack must be 'adapt', 'tts' or 'breed', "
+                f"got {self.prompt_pack!r}"
             )
 
         visible = {
@@ -126,7 +127,13 @@ class BenchPrompts:
                     )
 
 
-INSTALL_MODES = ("workspace_agents_md", "home_dir_jinja", "workspace_config", "codex_root")
+INSTALL_MODES = (
+    "workspace_agents_md",
+    "home_dir_jinja",
+    "workspace_config",
+    "codex_root",
+    "xdg_config_v2",
+)
 
 
 @dataclass(frozen=True)
@@ -146,6 +153,7 @@ class BenchSpec:
     proposer_deliverables: str = "contents"
     state_deliverable: bool = False
     obs_trunc: int = 50_000
+    needs_judge_model: bool = True
 
     def __post_init__(self) -> None:
         if self.install_mode not in INSTALL_MODES:

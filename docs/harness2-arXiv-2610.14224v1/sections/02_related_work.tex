@@ -1,0 +1,53 @@
+\section{Related Work}
+\label{sec:related}
+
+\noindent\textbf{Recursive Self-Improvement.}
+Recursive self-improvement (RSI) envisions AI systems that participate
+in their own development, with improvements to their capabilities
+enabling further improvements. The central ambition is to make progress
+cumulative: a better system should also become better at producing
+its successors~\citep{weng2026harness,duan2026rsi}.
+The object of improvement can be model weights, as in
+self-rewarding language models~\citep{yuan2024selfrewarding},
+or the programs and harnesses surrounding a frozen model.
+Early approaches refine outputs through self-feedback or retain
+reflections for subsequent attempts~\citep{madaan2023selfrefine,
+shinn2023reflexion}. Moving beyond individual outputs, STOP recursively
+rewrites a code-improvement program~\citep{zelikman2024stop}, while the
+Darwin G\"odel Machine evolves agent code through benchmark-evaluated
+variants~\citep{zhang2025dgm}. Hyperagents further makes
+its meta-level modification procedure editable~\citep{zhang2026hyperagents},
+while MetaSkill-Evolve and MCE co-evolve task
+artifacts and the skills governing their construction~\citep{
+wang2026metaskill, ye2026metacontext}.
+These systems advance RSI through utility-, benchmark-, or
+validation-guided optimization. \ours{} instead studies how harness
+improvement can accumulate across a deployment task stream without
+ground-truth feedback or revisiting completed tasks. Task-specific
+refinement contributes reusable harnesses and experiences to the
+improver's harness guiding subsequent improvement.
+
+\noindent\textbf{Harness Optimization and Evolution.}
+Automatic optimization has expanded from prompts, agent
+workflows~\citep{khattab2024dspy,agrawal2025gepa,hu2025adas,
+zhang2025aflow}, memories and skills~\citep{huang2026a, ouyang2026skillos,ouyang2026reasoningbank,wei2026evoharness,xu2026hyperskill,yu2026recuris} to complete executable
+harnesses~\citep{lee2026metaharness,lin2026agentic,chen2026harnessx}.
+Offline methods search over candidate harnesses using reusable
+training tasks and evaluation feedback~\citep{zhang2026darwinx,zhang2026harnesscompass,chen2026harnessx}.
+Related approaches use task rewards to train harness editors or
+generators~\citep{shao2026harnessr1,zhang2026jitagent}, or collect
+diagnostic experience through labeled search to guide later
+adaptation~\citep{huang2026memoharness}.
+Offline preparation can also be followed by online adaptation.
+Test-time methods refine a task-specific harness through execution
+feedback or carry an evolving harness across unlabeled
+batches~\citep{lee2026rhi,wang2026rethinking,nie2026tthe}.
+Persistent improvement state has also been studied with delayed
+task-outcome feedback~\citep{liu2026adaptiveah}.
+Continual Harness refines harnesses within continuous
+episodes~\citep{karten2026continual}, while concurrent methods HCL
+and HSI study retention-aware adaptation and editable improvement
+strategies, respectively~\citep{kang2026harness,zhou2026hsi}.
+\ours{} combines contrastive task-level refinement with updates to
+the improvement harness in a one-pass deployment stream, without
+ground-truth supervision or model updates. Table~\ref{tab:positioning} summarizes these distinctions.

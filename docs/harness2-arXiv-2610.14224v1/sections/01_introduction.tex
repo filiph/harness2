@@ -1,0 +1,43 @@
+\section{Introduction}
+
+An LLM agent's effectiveness depends not only on its underlying model, but also on its \emph{harness}: the prompts, memory, skills, tools, and orchestration through which the model performs tasks~\citep{codex,opencode,weng2026harness}. Even a strong model can perform substantially differently under different harnesses~\citep{workbuddy2026}. As agents expand beyond coding into office workflows and high-stakes domains such as legal work, harness design must accommodate increasingly diverse tasks and operational requirements~\citep{workbuddy2026,harveylab2026}. Manually designing and refining harnesses for these demands requires repeated engineering effort, motivating recursive self-improvement on harness design~\citep{lee2026metaharness,lin2026agentic,qian2026ai4ai,weng2026harness,meng2026agent}. Recursive self-improvement (RSI) pursues AI that improves AI: a system autonomously makes persistent changes to itself, and these changes further shape how later improvements are generated, evaluated, and retained~\citep{duan2026rsi}.
+
+Early harness RSI methods~\citep{lee2026metaharness,lin2026agentic} focus on optimizing candidate components against fixed training tasks, unit tests, or validation feedback, selecting the best configuration before deployment. However, a static harness selected beforehand often fails to generalize to the diverse, unpredictable environments encountered in the open world~\citep{wang2026rethinking}, a dynamic setting where agents continually encounter new tasks with diverse and evolving requirements. To address this, researchers have moved harness RSI to the \emph{open world}, allowing systems to dynamically adapt to newly arriving tasks. Current open-world methods typically address this by recursively improving a harness for the current task~\citep{lee2026rhi,wang2026rethinking}, or by carrying a successful execution harness forward across successive task batches~\citep{nie2026tthe}.
+
+However, open-world harness evolution faces two connected challenges. First, tasks typically lack ground-truth labels or reliable verifiers. While existing methods rely on proxy signals, assumed ground truth answers, or pairwise output judgments~\citep{lee2026rhi,nie2026tthe,liu2026adaptiveah}, safely using imperfect execution evidence to guide harness changes remains difficult. Second, improving a harness for one task does not automatically improve how the next task is refined. Task-specific edits often fail when requirements change, and directly inheriting a highly tailored execution harness can cause noisy recursive improvement as task distributions shift. The refinement process itself, however, produces highly reusable experience: how a weakness is diagnosed, which changes are tested, and what their execution reveals. Therefore, the improvement process itself must become a source of learning, enabling the system to recursively upgrade its own refinement mechanism. This leads to our central question:
+
+
+
+\begin{tcolorbox}[
+  enhanced, frame hidden, width=0.88\linewidth, center,
+  colback=appblue!5!white,
+  boxrule=0pt, sharp corners, boxsep=0pt,
+  shadow={1.5pt}{-1.5pt}{0pt}{fill=appdeep!8!white},
+  left=10pt, right=10pt, top=5pt, bottom=5pt,
+  before skip=7pt, after skip=10pt]
+\centering\normalsize\itshape
+Can recursive self-improvement improve both the current harness \\
+\textcolor{appdeep}{and how future harnesses are improved?}
+\par
+\end{tcolorbox}
+To this end, we introduce \ours{}, a plug-and-play framework for \emph{recursive agent harnessing} in an open world. We use \emph{harnessing} to describe the process of optimizing the runtime scaffolding around a frozen base model to enable it to act as an autonomous agent. \ours{} improves the harness for the current task and extracts lessons from that process to guide future harnessing. It implements these updates through two coupled levels of recursion: \ding{182} \textbf{Task-level recursion} refines the current task's \emph{execution harness}. To overcome the absence of ground-truth feedback, we introduce a contrastive \emph{Propose--Probe--Compose} step: it proposes harness edits, tests their effects under matched conditions, and composes changes supported by behavioral contrasts. Building on this, \emph{parallel recursion} explores multiple candidates simultaneously and composes changes from their execution evidence, while \emph{sequential recursion} builds successive revisions iteratively. \ding{183} \textbf{Harnessing-level recursion} uses the resulting task-level explorations to update a \emph{continual improvement harness}. Instead of inheriting the previous execution harness, this improver selectively retains reusable components and lessons about when and why they worked, guiding future proposals and composition.
+
+
+
+
+
+
+We evaluate \ours{} on WorkBuddy-Bench, JobBench, and Harvey's Legal Agent Benchmark~\citep{workbuddy2026,jobbench2026,harveylab2026} across four executor--harness configurations. One contrastive step improves performance on all three benchmarks in every configuration, with gains of up to $11.5$ points on WorkBuddy-Bench, $4.5$ points on JobBench, and $11.8$ percentage points in LAB Partial pass rate. Parallel recursion adds up to $3.9$ points on WorkBuddy-Bench, $4.2$ on JobBench, and $6.7$ percentage points on LAB Partial (Figure~\ref{fig:teaser}); the budget study shows gains from both parallel and sequential recursion. Importantly, task-level exploration also benefits subsequent harnessing. Libraries accumulated with a larger recursion budget support stronger subsequent harness edits even without additional probing, and a library transferred from JobBench improves performance on WorkBuddy-Bench (Figure~\ref{fig:transfer}). Our contributions are threefold:
+\vspace{-5pt}
+\begin{itemize}[leftmargin=1.2em, itemsep=-0.2em]
+\item[\ding{172}]~\textbf{Recursive agent harnessing:}
+    \ours{} refines the current execution harness and learns from the
+    refinement process to guide future harnessing.
+    \item[\ding{173}]~\textbf{Task-level recursion without ground-truth feedback:}
+    We introduce a contrastive Propose--Probe--Compose step that supports
+    both parallel and sequential recursion.
+    \item[\ding{174}]~\textbf{Experimental results:}
+    We demonstrate consistent gains across three benchmarks and four
+    executor--harness configurations, including settings where the same
+    model serves as both executor and editor.
+\end{itemize}

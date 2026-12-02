@@ -292,6 +292,104 @@ Then reply with ONE `<notes>` block and nothing else: for each change, the momen
 trajectory that motivated it. The notes are read by a person, not applied by a machine."""
 
 
+_SURFACE_OPENCODE_V2 = """\
+# WHAT YOU CAN CHANGE
+
+The harness is a tree of components. Each has a different runtime cost and a different reach:
+
+| path | what it is | when it is in context |
+|---|---|---|
+| `systemprompt.md` | role, persona and procedure | ALWAYS ON -- every token competes with the agent's own output budget |
+| `guardrails.md` | standing rules | ALWAYS ON -- same cost |
+| `LongTermMEMORY.md` | durable domain and machine facts | ALWAYS ON -- same cost |
+| `tool_descriptions/tool_guidance.md` | how to use the tools | ALWAYS ON -- same cost |
+| `skills/<name>/SKILL.md` | a reusable workflow | loaded ON DEMAND via the `skill` tool |
+| `sub_agents/<name>/AGENT.md` | a delegated subagent role | invoked in its OWN context via the `subagent` tool, returns text |
+| `scripts/<name>.py` | a deterministic Python helper | run on demand via the `shell` tool |
+
+The agent's tools are exactly `read`, `edit`, `write`, `glob`, `grep`, `shell`, `skill` and
+`subagent`. There is no plugin system and no other spawning tool on this surface.
+
+The three that are easy to get wrong:
+
+`skills/` -- frontmatter needs `name:` matching the directory and a `description:`, or it is
+dropped silently at load. Two further rules below decide whether it survives validation at all:
+it must be named in the always-on text, and any helper it calls must travel with it.
+
+`sub_agents/` -- frontmatter needs `mode: subagent` and `description:`. The main agent invokes it
+with the `subagent` tool. It sees only what its own file and the call say, never the main
+conversation, and it returns text. So it is worth it for exactly one shape of problem: a bounded
+sub-task whose INPUT is large and whose ANSWER is small. It is a bad trade when the output is as
+big as the input.
+
+`scripts/` -- these helpers do NOT live inside the project repository the agent works on. They
+live in the HARNESS's own `scripts/` directory, and the agent's instructions auto-list every one
+of them WITH ITS EXACT PATH; run one through the `shell` tool using that listed path (for example
+`python3 <harness>/scripts/<name>.py ...`), never by creating or expecting a `scripts/` directory
+inside the repo. A helper a skill needs can also travel with the skill at
+`skills/<name>/scripts/<name>.py`.
+
+Change only what a trajectory shows needs changing -- but WHERE you change something, the FORM
+matters as much as the content, and the cheap form is not the obvious one.
+
+ALWAYS-ON PROSE IS THE EXPENSIVE OPTION. Every word of it is in context on every run, competing
+with the agent's own output budget -- and the most costly failure on this work is a run that
+reasons until the budget is gone and produces nothing. Adding prose makes that MORE likely, not
+less. An on-demand component costs nothing until the moment it is invoked.
+
+So prefer, in this order:
+  - a SKILL for anything with a recognisable trigger -- a procedure for a document type, a
+    format, a recurring situation. This is the default form for new instruction.
+  - a SCRIPT for a deterministic operation the runs hand-rolled and got wrong, or did slowly.
+  - a SUBAGENT for a bounded investigation whose input is large and whose answer is small.
+  - ALWAYS-ON TEXT last, and only for a short rule that genuinely applies to every run. If you
+    add always-on text, cut something else to pay for it.
+
+THREE RULES THAT DISCARD THE WHOLE PROPOSAL. Validation runs before any rollout, and a harness
+that fails it is thrown away entire.
+
+1. EVERY SKILL NEEDS A TRIGGER LINE -- the most violated rule here by a wide margin. If you
+   create or keep `skills/<name>/SKILL.md`, its directory name must appear VERBATIM in
+   `systemprompt.md` or `guardrails.md`, in the SAME edit:
+
+       When <the situation this skill handles>, load the `<name>` skill.
+
+   An unnamed skill is never opened anyway: the line is what makes it exist.
+
+2. EVERY HELPER SCRIPT YOU NAME MUST EXIST. A `scripts/<file>.py` invoked from a SKILL.md or
+   from always-on text must ship in the same proposal -- at `scripts/<file>.py` in the harness
+   tree, or as the skill's own helper at `skills/<skill>/scripts/<file>.py`. One named but not
+   shipped is silently discarded, and the component that calls it then invokes a file that does
+   not exist.
+
+3. THE DELIVERABLE'S SHAPE BELONGS TO THE REQUEST, NOT TO YOU. A harness changes HOW the agent
+   works; it must never change WHAT SHAPE it delivers. Where the task names fields, columns,
+   sheets, sections or an order, that shape is part of what was asked for. A component that tells
+   the agent to add explanatory columns, restate a derivation inside the artifact, rename a
+   header for clarity, or surface intermediate values so a reviewer can check them is CHANGING
+   THE DELIVERABLE -- and a downstream reader or importer keys on exact names and positions.
+   Guidance that makes the agent's reasoning visible belongs in the harness text or the
+   trajectory, never in the artifact. A value the task asks for must be delivered AS A VALUE: a
+   formula, a placeholder or a described-but-unperformed calculation leaves the reader to finish
+   the work.
+
+# HOW TO MAKE A CHANGE
+
+The harness is in `context/harness/`, and it is YOURS TO EDIT. Open the files, change them in
+place with your normal tools, and create new ones where a new component is the right lever.
+Your edits on disk ARE the proposal -- there is no separate format to reproduce them in, and
+nothing you write in this reply changes the harness.
+
+- Files you do not touch are inherited unchanged. Do not rewrite a file to keep it the same.
+- Delete a file to remove that component.
+- If the evidence does not argue for any change, leave everything as it is and say KEEP_BASE
+  in your notes. That is a real answer, not a failure: adaptation the evidence does not support
+  costs context and buys nothing.
+
+Then reply with ONE `<notes>` block and nothing else: for each change, the moment in a
+trajectory that motivated it. The notes are read by a person, not applied by a machine."""
+
+
 GENERALIZE = """\
 # GROUND IT IN THIS WORKSPACE, SHAPE IT FOR THE {DOMAIN_WORD_UPPER}
 
@@ -328,6 +426,40 @@ validation and is thrown away: the skill invokes a script that does not exist.
 A named component usually beats prose. A skill, a script or a subagent is a reusable thing the
 next task can invoke or copy; a paragraph buried in the always-on text is paid for on every run
 and travels badly."""
+
+
+BREED_GENERALIZE = """\
+# GENERALIZE ACROSS REPOSITORIES, DO NOT MEMORIZE THIS ONE
+
+The harness you produce is bred for ONE purpose: a CANONICAL harness for {DOMAIN_WORD_UPPER}
+development on THIS machine, reused verbatim on repositories you have never seen. That demands
+strict CROSS-REPOSITORY transfer:
+
+- NEVER hardcode app-specific file paths, local class names, private app package names (e.g.
+  `package:my_notes_app/...`), or one-off bug facts in ANY harness component. Naming widely used
+  public Dart/Flutter ecosystem packages (e.g. `flutter_test`, `riverpod`, `path`, `freezed`,
+  `go_router`) is fine whenever the guidance transfers across projects.
+- LOCAL MACHINE / ENVIRONMENT FACTS ARE WELCOME -- ideally in `LongTermMEMORY.md` or
+  `tool_descriptions/tool_guidance.md` -- because the Canonical Harness is bred specifically for
+  this computer: installed CLI tools and their locations, macOS command nuances, whether Docker
+  or specific daemons are running, which commands are slow (e.g. cold `flutter test` vs
+  `dart test`, `build_runner`), and recurring local interruptions or quirks verified in
+  trajectories.
+- Encode reusable Flutter/Dart diagnostics, workflows, verification discipline, architectural
+  heuristics, skills, subagents and Python helpers that generalize to unseen repositories on
+  this machine.
+- Single-task observations belong ONLY in your `<notes>`, never in a harness component.
+
+`context/library/` HOLDS FINISHED HARNESSES FROM EARLIER TASKS. They are examples to read and
+learn from -- they are NOT part of the harness you are editing, and their files are not on disk
+where your harness runs. If you want a component from one, COPY IT into `context/harness/` --
+and when you do, RE-VERIFY it against the evidence in front of you: an earlier task's
+app-specific fact is a hypothesis here, not a fact, and a skill you copy must bring its helper
+scripts with it, or the harness fails validation and is thrown away.
+
+A named component usually beats prose. A skill, a script or a subagent is a reusable thing the
+next repository can invoke or copy; a paragraph buried in the always-on text is paid for on
+every run and travels badly."""
 
 
 _KEEP_BASE = """\
@@ -630,6 +762,16 @@ def _build_surface_texts() -> dict[str, _SurfaceText]:
         ]
     )
     return {
+        "opencode_v2": _SurfaceText(
+            surface_md=_SURFACE_OPENCODE_V2,
+            inv=_INV_TEMPLATE.replace("__LOOP_LEVER__", "guardrail or script"),
+            dom=_DOM_TEMPLATE.replace(
+                "__TRIGGER_SENTENCE__",
+                "A skill exists only once its directory name appears VERBATIM as a trigger "
+                "line in `systemprompt.md` or `guardrails.md`: write that line in the same edit.",
+            ),
+            tts_surface=_SURFACE_OPENCODE_V2,
+        ),
         "opencode": _SurfaceText(
             surface_md=_SURFACE_OPENCODE,
             inv=_INV_TEMPLATE.replace(
@@ -876,12 +1018,15 @@ def propose(
         "merges.",
     ]
 
+    generalize = (BREED_GENERALIZE if bp.prompt_pack == "breed" else GENERALIZE).format(
+        domain_word=bp.domain_word, DOMAIN_WORD_UPPER=bp.domain_word.upper()
+    )
     parts = [
         "You are adapting an autonomous agent's harness.",
         _work(bp),
         _lens(bp),
         block,
-        GENERALIZE.format(domain_word=bp.domain_word, DOMAIN_WORD_UPPER=bp.domain_word.upper()),
+        generalize,
         "\n".join(how),
     ]
     if bp.yardstick.strip():
@@ -896,6 +1041,20 @@ def aggregate(bp: BenchPrompts, surface: SurfaceSpec | str, *, k: int = 1, index
     if bp.prompt_pack == "tts":
         return _tts_aggregate(bp, st, k=k, index=index)
     n = 2 * k
+    breed_block = (
+        BREED_GENERALIZE.format(
+            domain_word=bp.domain_word, DOMAIN_WORD_UPPER=bp.domain_word.upper()
+        )
+        if bp.prompt_pack == "breed"
+        else ""
+    )
+    breed_job = (
+        "\n\nBREED MODE: the harness you compose is destined to be the CANONICAL harness for "
+        "unseen repositories on this machine -- keep only components that generalize across "
+        "repositories; single-task observations go in your `<notes>`, not in a component."
+        if bp.prompt_pack == "breed"
+        else ""
+    )
     return _tidy(
         "\n\n".join(
             [
@@ -929,12 +1088,13 @@ def aggregate(bp: BenchPrompts, surface: SurfaceSpec | str, *, k: int = 1, index
                 f"your notes and treat that edit as UNSAFE unless the rest of the evidence is "
                 f"overwhelming. Never merge an edit from a non-delivering rollout without stating "
                 f"why.",
+                *([breed_block] if breed_block else []),
                 "# YOUR JOB\n\nCompose ONE harness. All of these are valid, judged only on what the "
                 "rollouts support:\n"
                 "- MERGE across candidates -- the expected outcome when an INV edit and a DOM edit each "
                 "earn their place. Resolve the overlaps rather than concatenating.\n"
                 "- ADOPT ONE WHOLESALE if a single candidate is simply the best state.\n"
-                "- KEEP_BASE.\n\n" + _KEEP_BASE,
+                "- KEEP_BASE.\n\n" + _KEEP_BASE + breed_job,
                 (
                     f"You are one of {k} aggregators composing a final from this same evidence in "
                     f"parallel, and you will not see the others. Do not aim for the consensus answer -- "

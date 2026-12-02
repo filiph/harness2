@@ -1,0 +1,368 @@
+
+\documentclass[11pt, a4paper, copyright, google]{google}
+
+\pdfinfoomitdate 1
+\pdftrailerid{redacted}
+
+\makeatletter
+\renewcommand\bibentry[1]{\nocitep{#1}{\frenchspacing\@nameuse{BR@r@#1\@extra@b@citeb}}}
+\makeatother
+
+\usepackage[authoryear, sort&compress, round]{natbib}
+
+\usepackage{dsfont}
+\usepackage{bm}
+\usepackage{bbm}
+\usepackage{mathtools}
+\usepackage{nicefrac}
+\DeclareMathOperator*{\argmax}{argmax}
+\DeclareMathOperator*{\argmin}{argmin}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{property}[theorem]{Property}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}{Remark}
+\newtheorem{definition}{Definition}
+\newtheorem{assumption}{Assumption}
+
+\newtheorem{innercustomthm}{Theorem}
+\newenvironment{customthm}[1]
+  {\renewcommand\theinnercustomthm{#1}\innercustomthm}
+  {\endinnercustomthm}
+
+\usepackage{subcaption}
+\usepackage{wrapfig}
+\newcommand{\FinishWrap}{%
+  \par
+  \ifnum\value{WF@wrappedlines}>1
+    \vspace{\dimexpr\value{WF@wrappedlines}\baselineskip-\baselineskip\relax}%
+  \fi
+  \WFclear}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.85}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{array}
+\usepackage{arydshln}
+\usepackage{makecell}
+\usepackage{adjustbox}
+\usepackage{tikz}
+\usepackage{fontawesome5}
+
+\newcolumntype{L}[1]{>{\raggedright\let\newline\\\arraybackslash\hspace{0pt}}m{#1}}
+\newcolumntype{C}[1]{>{\centering\let\newline  \\\arraybackslash\hspace{0pt}}m{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\let\newline \\\arraybackslash\hspace{0pt}}m{#1}}
+\newcolumntype{M}[1]{>{\raggedright\arraybackslash}m{#1}}
+
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+\usepackage{xspace}
+\usepackage{csquotes}
+\usepackage{comment}
+\usepackage{fancyvrb}
+\usepackage[skins,breakable,most]{tcolorbox}
+\usepackage{placeins}
+\usepackage[capitalize,noabbrev]{cleveref}
+
+\definecolor{googleblue}{RGB}{66, 133, 244}
+\definecolor{ggreen}{RGB}{52, 168, 83}
+\definecolor{gyellow}{RGB}{251, 188, 5}
+\definecolor{gred}{RGB}{234, 67, 53}
+\definecolor{stdgray}{gray}{0.5}
+
+\definecolor{appblue}{HTML}{1A73E8}
+\definecolor{appdeep}{HTML}{174EA6}
+\definecolor{apptint}{HTML}{F1F6FE}
+
+\hypersetup{
+  colorlinks,
+  citecolor=appdeep,
+  linkcolor=appblue,
+  urlcolor=appblue}
+
+\definecolor{modelbg}{RGB}{226,236,250}
+\definecolor{oursbg}{HTML}{E4EEFC}
+
+\definecolor{tblline}{HTML}{CFE0FA}
+\definecolor{tblstage}{HTML}{3B78D8}
+\definecolor{tblpath}{HTML}{55637A}
+\definecolor{tblop}{HTML}{0E7490}
+\definecolor{artbg}{HTML}{EFF2F7}
+
+\usepackage{titletoc}
+
+\titlecontents{section}
+  [0em]
+  {\addvspace{5pt}\small\bfseries\color{appdeep}}
+  {\makebox[1.5em][l]{\thecontentslabel}}
+  {}
+  {\hspace{0.4em}\titlerule*[0.6pc]{\color{appblue!30}.}\hspace{0.4em}%
+   \contentspage}
+
+\titlecontents{subsection}
+  [1.9em]
+  {\addvspace{1.5pt}\small\color{appblue}}
+  {\makebox[2.2em][l]{\thecontentslabel}}
+  {}
+  {\hspace{0.4em}\titlerule*[0.75pc]{\color{appblue!22}.}\hspace{0.4em}%
+   \contentspage}
+
+\newcommand\DoToC{%
+  \begingroup
+  \hypersetup{hidelinks}%
+  \begin{tcolorbox}[
+    enhanced, breakable,
+    colback=apptint, colframe=apptint,
+    boxrule=0pt, arc=3pt, boxsep=0pt,
+    borderline west={2.5pt}{0pt}{appblue},
+    left=15pt, right=15pt, top=12pt, bottom=13pt,
+  ]
+  {\color{appdeep}\bfseries\footnotesize\sffamily
+   \sodef\tocls{}{0.09em}{0.5em}{0.5em}%
+   \tocls{\MakeUppercase{Contents of the Appendix}}}%
+  \par\vspace{3pt}
+  {\color{appblue!35}\hrule height 0.6pt}%
+  \vspace{7pt}
+  \startcontents
+  \printcontents{}{1}{\setcounter{tocdepth}{2}}
+  \end{tcolorbox}
+  \endgroup
+}
+
+\definecolor{c1}{cmyk}{0,0.6175,0.8848,0.1490}
+\definecolor{c2}{cmyk}{0.1127,0.6690,0,0.4431}
+\definecolor{c3}{cmyk}{0.3081,0,0.7209,0.3255}
+\definecolor{c4}{cmyk}{0.6765,0.2017,0,0.0667}
+\definecolor{c5}{cmyk}{0,0.8765,0.7099,0.3647}
+
+\newcommand{\cmark}{\ding{51}}
+\newcommand{\xmark}{\ding{55}}
+\newcommand{\okmark}{{\textbf{\textcolor[rgb]{0.55,0.71,0.0}{\checkmark}}}}
+\newcommand{\ngmark}{{\textbf{\textcolor[rgb]{0.9,0.17,0.31}{\ding{55}}}}}
+
+\newcommand{\stitle}[1]{\noindent \textbf{#1.}}
+\newcommand{\valstd}[2]{$#1_{\,\textcolor{stdgray}{\scriptscriptstyle #2}}$}
+
+\newcommand{\std}[1]{\,{\scriptsize\textcolor{stdgray}{(#1)}}}
+
+\newcommand{\best}[1]{\textbf{#1}}
+\newcommand{\up}[1]{$_{\color{RedOrange}\uparrow #1}$}
+\newcommand{\dn}[1]{$_{\color{BlueGreen}\downarrow #1}$}
+
+\newtcolorbox{conceptbox}[1]{%
+  enhanced, breakable,
+  colback=apptint, colframe=apptint,
+  boxrule=0pt, arc=3pt, boxsep=0pt,
+  borderline west={2.5pt}{0pt}{appblue},
+  left=12pt, right=12pt, top=15pt, bottom=10pt,
+  title={#1},
+  fonttitle=\sffamily\bfseries\footnotesize,
+  coltitle=white,
+  attach boxed title to top left={xshift=9pt,yshift=-6pt},
+  boxed title style={
+    colback=appdeep, colframe=appdeep,
+    boxrule=0pt, arc=0pt, outer arc=0pt, boxsep=0pt,
+    left=6pt, right=6pt, top=2.6pt, bottom=2.6pt}}
+
+\tcbuselibrary{listings}
+\newcounter{promptctr}
+\renewcommand{\thepromptctr}{\arabic{promptctr}}
+\newcommand{\slot}[1]{{\color{tblop}\sffamily\itshape[#1]}}
+\newcommand{\shared}[1]{{\color{tblpath}\sffamily\itshape[shared: #1]}}
+\newcommand{\promptnote}[1]{\par\noindent{\footnotesize\itshape #1}\par\medskip}
+\newtcblisting{promptbox}[2]{%
+  enhanced, breakable, lines before break=1, pad before break=2pt, pad after break=2pt,
+  code={\refstepcounter{promptctr}\label{#1}},
+  listing only,
+  colback=apptint, colframe=apptint,
+  boxrule=0pt, arc=3pt, boxsep=0pt,
+  borderline west={2.5pt}{0pt}{appblue},
+  left=8pt, right=8pt, top=14pt, bottom=8pt,
+  title={Prompt~\thepromptctr\quad #2},
+  fonttitle=\sffamily\bfseries\footnotesize,
+  coltitle=white,
+  attach boxed title to top left={xshift=9pt,yshift=-6pt},
+  boxed title style={
+    colback=appdeep, colframe=appdeep,
+    boxrule=0pt, arc=0pt, outer arc=0pt, boxsep=0pt,
+    left=6pt, right=6pt, top=2.6pt, bottom=2.6pt},
+  listing options={
+    basicstyle=\ttfamily\scriptsize,
+    columns=fullflexible, keepspaces=true,
+    breaklines=true, breakatwhitespace=true, breakindent=0pt,
+    postbreak=\mbox{\textcolor{tblpath}{$\hookrightarrow$}\space},
+    escapeinside={(*@}{@*)},
+    upquote=true, showstringspaces=false,
+    aboveskip=0pt, belowskip=0pt}}
+
+
+\newcommand{\eqword}[1]{\mathsf{#1}}
+
+\newcommand{\tablehead}[1]{{\small\sffamily\bfseries\color{appdeep}#1}}
+
+\newtcbox{\comptag}{on line, boxsep=0pt, arc=2pt, boxrule=0pt,
+  left=3.2pt, right=3.2pt, top=1.6pt, bottom=1.6pt,
+  colback=appdeep, coltext=white,
+  fontupper=\scriptsize\sffamily\bfseries}
+
+\newcommand{\groupcell}[3]{\multirow{#1}{=}{%
+  \raggedright\textbf{\textcolor{appdeep}{#2}}\par\vspace{2.5pt}%
+  {\footnotesize\textcolor{black!58}{#3}}}}
+
+\newcommand{\groupcellone}[2]{%
+  \textbf{\textcolor{appdeep}{#1}}\par\vspace{2.5pt}%
+  {\footnotesize\textcolor{black!58}{#2}}}
+
+\newtcolorbox{artbandbox}{nobeforeafter, width=\linewidth,
+  boxsep=0pt, arc=2pt, boxrule=0pt,
+  left=4pt, right=4pt, top=2.2pt, bottom=2.2pt,
+  colback=artbg, colframe=artbg}
+\newcommand{\artifact}[1]{\par\vspace{2.5pt}%
+  \begin{artbandbox}\ttfamily\scriptsize\color{tblpath}\raggedright #1\end{artbandbox}}
+
+\newcommand{\compcell}[3]{%
+  \comptag{#1}\hspace{0.4em}\textbf{\textcolor{appdeep}{#2}}%
+  \artifact{#3}}
+
+\newcommand{\stagecell}[2]{%
+  {\footnotesize\sffamily\color{tblstage}\makecell{#1\\#2}}}
+\newcommand{\stagecellone}[1]{{\footnotesize\sffamily\color{tblstage}#1}}
+
+\newcommand{\defcell}[1]{\textit{\textcolor{black!82}{#1}}}
+\newcommand{\logo}[1]{%
+  \IfFileExists{figures/logos/#1.png}%
+    {\raisebox{-0.20em}{\includegraphics[height=1.05em]{figures/logos/#1.png}}}%
+    {}%
+}
+
+\def\mL{\mathcal L}
+\def\T{\mathbb T}
+\def\R{\mathbb R}
+\def\st{\;\text{s.t.}\;}
+\def\etal{et al.\;}
+
+\newcommand{\NM}[2]{\| #1 \|_{#2}}
+\newcommand{\Tr}[1]{\text{tr}( #1 )}
+\newcommand{\Diag}[1]{\text{Diag}(#1)}
+
+\newcommand{\bA}{\mathbf{A}}  \newcommand{\bB}{\mathbf{B}}
+\newcommand{\bD}{\mathbf{D}}  \newcommand{\bH}{\mathbf{H}}
+\newcommand{\bL}{\mathbf{L}}  \newcommand{\bO}{\mathbf{O}}
+\newcommand{\bS}{\mathbf{S}}  \newcommand{\bU}{\mathbf{U}}
+\newcommand{\bV}{\mathbf{V}}  \newcommand{\bW}{\mathbf{W}}
+\newcommand{\bX}{\mathbf{X}}  \newcommand{\bY}{\mathbf{Y}}
+\newcommand{\bZ}{\mathbf{Z}}
+\newcommand{\bb}{\mathbf{b}}  \newcommand{\bh}{\mathbf{h}}
+\newcommand{\bp}{\mathbf{p}}  \newcommand{\bs}{\mathbf{s}}
+\newcommand{\bu}{\mathbf{u}}  \newcommand{\bv}{\mathbf{v}}
+\newcommand{\bx}{\mathbf{x}}  \newcommand{\by}{\mathbf{y}}
+\newcommand{\bz}{\mathbf{z}}
+
+\DeclareRobustCommand{\ours}{\textsc{Harness}\textsuperscript{2}\xspace}
+\pdfstringdefDisableCommands{\def\ours{Harness2}}
+
+\newcommand{\titleicon}{}
+\newcommand{\titlesize}{}
+\newcommand{\titlebreak}{ }
+\title{\titlesize\titleicon\ours: Recursive Agent Harnessing for\titlebreak an Open World}
+
+\renewcommand{\copyrightext}{}
+
+\author[1*]{Ruiyao Xu}
+\author[2]{Yanfei Chen}
+\author[2]{Zhongying CuiZhu}
+\author[2]{Bhavana Dalvi Mishra}
+\author[2]{Yifei Ming}
+\author[2]{Han Yu}
+\author[2]{Rujun Han}
+\author[2]{Chen-Yu Lee}
+\author[2]{Tomas Pfister}
+\affil[1]{Northwestern University}
+\affil[2]{Google Cloud AI Research}
+
+\reportnumber{}
+\renewcommand{\today}{2026-10-12}
+
+\renewcommand{\copyrightext}{%
+  \footerfont
+  \textsuperscript{*}This work was done while Ruiyao
+ interned at Google Cloud AI Research.%
+}
+
+
+\correspondingauthor{ruiyaoxu2028@u.northwestern.edu, \{yanfeichen, cuizz, chenyulee\}@google.com}
+
+\uselogo{}
+
+\newcommand*{\affmark}[1][*]{\textsuperscript{#1}}
+
+
+\begin{abstract}
+LLM agents' capabilities depend not only on their underlying models but also on their execution harnesses. Recursive self-improvement (RSI) offers a promising approach to automatically evolve these harnesses. However, deploying RSI in open-world settings still faces two critical challenges. First, open-world tasks are typically unseen during the harness design phase and novel at test time, leaving no ground-truth verifiers to reliably guide online harness edits. Second, the RSI process remains highly task-specific and fails to generalize to novel scenarios. We introduce \ours{}, a plug-and-play, \emph{recursive agent harnessing} framework that addresses these challenges through two connected levels of recursion. \emph{Task-level recursion} refines the current task's harness using a contrastive Propose--Probe--Compose step that reliably guides edits without ground-truth verifiers, and can be scaled further via parallel or sequential recursion. \emph{Harnessing-level recursion} then extracts experience from these edits to update a continual improvement harness, enabling the agent to better adapt to future tasks. Across three professional benchmarks and four model--harness configurations, a single step consistently improves GLM-5 and Gemini~3.5~Flash over their base harnesses, yielding gains of up to 11.5 points on WorkBuddy-Bench, 4.5 points on JobBench, and 11.8 percentage points on LAB, with further gains as the task-level recursion budget increases.
+
+\end{abstract}
+
+\begin{document}
+
+\renewcommand{\titleicon}{\makebox[30pt][l]{\raisebox{-4.5pt}[21pt][0pt]{\clipbox{3.3pt 2.9pt 2pt 2.8pt}{\includegraphics[height=30pt]{figures/harnessmind_logo.png}}}}}
+\renewcommand{\titlesize}{\fontsize{18.5}{22}\selectfont}
+\renewcommand{\titlebreak}{\\}
+\maketitle
+\renewcommand{\titleicon}{}
+\renewcommand{\titlesize}{}
+\renewcommand{\titlebreak}{ }
+
+\par\vspace{1pt}
+{\raggedright\normalfont\fontsize{10.5}{10}\selectfont
+\noindent
+\textcolor{appdeep}{%
+\href{https://github.com/google-research/harness2}{%
+\faGithub\hspace{0.35em}github.com/google-research/harness2}}%
+\qquad
+\textcolor{appdeep}{%
+\href{https://harness2.github.io/}{%
+\faGlobe\hspace{0.35em}harness2.github.io}}%
+\par}
+
+\input{figures/three_diagram_block}
+
+\input{sections/01_introduction}
+\input{figures/components_block}
+\input{sections/03_method}
+\input{sections/04_experiments}
+\input{sections/05_analysis}
+\input{sections/02_related_work}
+
+\section{Conclusion}
+\label{sec:conclusion}
+We presented \ours{}, a framework for recursive agent harnessing that
+refines the current execution harness and learns from that process to
+guide future harnessing. Task-level recursion builds on a contrastive
+improvement step through parallel composition or sequential refinement;
+harnessing-level recursion updates the improvement harness with adopted
+harnesses and experience from their refinement.
+Experiments across three professional benchmarks, two executors, and two
+initial harnesses show consistent gains over the base configurations.
+Ablation and transfer studies further demonstrate the value of scoped
+proposals, composition, and accumulated harnessing experience. Together,
+these findings support recursive harnessing as a way to turn task-specific
+refinement into a reusable foundation for online test-time adaptation
+across open-world tasks.
+
+\bibliographystyle{abbrvnat}
+\nobibliography*
+\bibliography{main}
+
+\appendix
+\newpage
+\vspace{1.2\baselineskip}
+\DoToC
+
+\input{sections/appendix}
+
+\end{document}

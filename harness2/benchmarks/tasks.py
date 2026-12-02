@@ -49,6 +49,17 @@ def discover(bench: str, subset: str | None = None) -> dict[str, str]:
             if not (p.parent / "instruction.md").is_file():
                 raise FileNotFoundError(f"Missing task instructions: {p.parent / 'instruction.md'}")
             tasks[p.parent.name] = domain.strip()
+    elif bench == "flutter":
+        root = config.FLUTTER_DIR / "tasks"
+        tasks = {}
+        if root.is_dir():
+            for p in sorted(root.glob("*/task.toml")):
+                try:
+                    data = tomllib.loads(p.read_text(encoding="utf-8"))
+                    domain = data.get("domain", "flutter").strip() or "flutter"
+                except Exception:
+                    domain = "flutter"
+                tasks[p.parent.name] = domain
     else:
         raise ValueError(f"Unknown benchmark/subset: {bench}/{subset}")
     if not tasks:

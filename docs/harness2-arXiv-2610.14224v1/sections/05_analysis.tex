@@ -1,0 +1,85 @@
+\section{Analysis}
+\label{sec:analysis}
+
+\input{figures/inner_recursion_results_block}
+We analyze \ours{} along six lines: the effect of task-level recursion
+under increasing budget; the compute--performance trade-off; an ablation of
+the library, the scoped candidates, and composition; library generalization
+without execution, across benchmarks, and across tasks; the same model as
+improver and executor; and a case study. Additional analyses are presented
+in Appendix~\ref{app: additional_analysis}.
+
+
+\noindent\textbf{Effect of Task-Level Recursion.}
+Figure~\ref{fig:inner-recursion-results} compares parallel and sequential recursion on WB-code and WB-office. Both improve monotonically as $k$ increases from $1$ to $5$.
+
+\noindent Parallel recursion rises from $76.5$ to $80.8$ on Code and from $79.5$ to $83.4$ on Office. In contrast, ReasoningBank and Harness Scaling show smaller or inconsistent gains as $k$ increases. Harness Scaling regresses from $k{=}2$ to $3$ on both domains, while ReasoningBank fluctuates. Notably, both recursive forms of \ours{} at $k{=}2$ outperform every plotted baseline at $k{=}5$ on both domains. Parallel recursion finishes above sequential recursion at $k{=}5$, although sequential recursion is higher on Code at $k{=}2$. Increasing test-time exploration alone therefore does not ensure better performance; recursive harness refinement produces more consistent gains in these settings. Parallel proposal and composition sessions can run concurrently; realized latency also depends on available concurrency and rollout duration.
+
+\input{figures/cost_block}
+\noindent\textbf{Compute--Performance Trade-off.}
+Figure~\ref{fig:cost} compares performance and total compute on JobBench and WorkBuddy-Bench, counting all tokens spent before the final deliverable is submitted. Both evaluated \ours{} configurations lie on the empirical Pareto frontier. With Gemini~3.5~Flash under OpenCode, increasing $k$ from $1$ to $5$ raises gains over the base from $4.5$ to $7.5$ points on JobBench and from $5.1$ to $8.4$ on WorkBuddy-Bench. ReasoningBank and Harness Scaling yield smaller gains, while Meta-Harness uses more compute than \ours{} at $k{=}5$ for lower performance. This comparison includes both execution and improvement costs.
+
+\input{tables/ablation}
+\noindent\textbf{Ablation Study.}
+We ablate three components of \ours{}: (i) the harness improvement library of
+\S\ref{sec:outer}, (ii) the scoped editor roles, and (iii) composition. Experiments are conducted on WorkBuddy-Bench, averaged over its
+three domains, and on JobBench, with Gemini~3.5~Flash as the executor under the OpenCode
+harness at $k{=}1$, so that each component is isolated from the test-time
+\mbox{budget of \S\ref{sec:recipe}}.
+
+\noindent\emph{w/o library} improves each task as before
+but neither reads from nor writes to the improvement library, so no task benefits from
+what earlier ones tried. \emph{w/o scoping} replaces the invariant and domain
+editors with two generic ones, so the same number of candidates is drafted
+from the same evidence and probed under the same budget, but neither reads
+the trajectory at a stated scope. \emph{w/o composition} probes both
+candidates and then skips composition, returning whichever the evidence
+favours, so the two proposals remain alternatives rather than parts.
+Table~\ref{tab:ablation} shows that removing the library lowers
+WorkBuddy-Bench and JobBench scores by $3.1$ and $1.8$ points,
+respectively; removing scoping costs $2.9$ and $3.7$, and removing
+composition costs $1.6$ and $1.9$. All three components contribute
+to performance. Appendix~\ref{app: component-ablation} further evaluates
+removing prompt-related components, skills, and scripts from the improved harness.
+
+
+\Needspace{3\baselineskip}
+\noindent\textbf{Analysis of Harnessing-Level Recursion.} We investigate whether updating a continual improvement harness enhances subsequent refinement and how this benefit scales with task-level exploration. Figure~\ref{fig:transfer} (left) shows that directly refining the base execution harness without access to reference executions, candidate probes, or the improvement library degrades performance on Code and Web. Specifically, Code scores drop from $73.4$ to $63.2$ and Web scores fall from $69.9$ to $65.0$. An improvement library accumulated at $k{=}1$ restores base performance.
+
+\Needspace{13\baselineskip}
+\input{figures/transfer_block}
+\noindent With $k{=}5$, the library instead supports gains of $0.9$, $4.4$, and $5.1$ points on Code, Web, and Office. Greater task-level exploration thus benefits subsequent harnessing without further probing. A JobBench-derived library also improves one-step refinement on WorkBuddy-Bench by $0.6$, $0.5$, and $2.9$ points, respectively (Figure~\ref{fig:transfer}, right). Excluding each task's own library entry yields gains of $1.9$ points on WorkBuddy-Bench and $1.7$ on JobBench (Figure~\ref{fig:loo-library}). This retrospective test uses later-task experience to evaluate cross-task reuse, not online adaptation. Appendix~\ref{app: additional_analysis} analyzes component reuse.
+
+\begin{figure}[!bp]
+\centering
+\includegraphics[width=\linewidth]{figures/same_model.png}
+\caption{\textbf{Same model as executor and editor.} Base harness versus
+\ours{} with OpenCode at $k{=}2$. Annotations show score gains.}
+\label{fig:same-model}
+\end{figure}
+
+
+
+\noindent\textbf{Same Model as Executor and Editor.}
+To test whether gains require a stronger editor, we use the same model
+for both roles with OpenCode at $k{=}2$ (Figure~\ref{fig:same-model}).
+All five models, from GLM-5 to Claude~Opus~5, improve on every benchmark.
+Opus~5 gains $3.3$, $5.5$, and $3.0$ points on WorkBuddy-Bench, JobBench,
+and LAB; GLM-5 gains $13.7$ points on LAB. These results demonstrate
+that harness refinement need not rely on a stronger editor.
+Appendix~\ref{app: cross-model} evaluates transfer to other executor models.
+
+
+
+\Needspace{3\baselineskip}
+\noindent\textbf{Case Study.}
+Figure~\ref{fig:case-jobbench} presents a JobBench task evaluated using Gemini~3.5~Flash and OpenCode (additional examples across all benchmarks and domains are available in Appendix~\ref{app: case_studies}). The baseline run scored $43.1$. Its trajectory revealed procedural failures rather than knowledge gaps: data was never reconciled across source files, and outputs were never reopened for verification after being written. To resolve this, two targeted interventions were applied. First, the invariant intervention acts as a process-level guardrail, forcing the model to inventory all inputs, trace figures to their exact sources, and use a verification script to reopen and check produced files. Second, the domain intervention introduces a specialized skill providing reconciliation mechanics for schedule, venue, labor, and budget files, alongside tool guidance for handling specific number formats. When evaluated against the reference, the Composer retained all four edits introduced by the two interventions. The optimized re-run successfully cross-referenced the figures and restored the memo's missing sections, raising the score to $77.8$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/case_jobbench.pdf}
+\caption{\textbf{Case study on JobBench.} Left: the task and the two failure modes from the base trajectory. Middle: the improved harness; tinted
+components were written at test time, grey ones are inherited from the base.
+Right: the outcome of re-running the composed harness.}
+\label{fig:case-jobbench}
+\end{figure}

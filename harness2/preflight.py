@@ -26,10 +26,12 @@ from .substrate.opencode import OpencodeSubstrate
 
 
 def check(adapter, *, judge=False) -> list[str]:
-    missing = missing_runners()
-    if missing:
-        return [missing]
+    bench = adapter.spec.name.split("-", 1)[0]
     errors = []
+    if bench != "flutter":
+        missing = missing_runners()
+        if missing:
+            return [missing]
 
     def probe(label, cmd, *, cwd=None, remedy="run harness2-setup for this benchmark"):
         try:
@@ -46,7 +48,7 @@ def check(adapter, *, judge=False) -> list[str]:
     for validate in (
         lambda: config.validate_models(judge=judge),
         adapter.tasks,
-        OpencodeSubstrate().preflight,
+        (lambda: None) if bench == "flutter" else OpencodeSubstrate().preflight,
         adapter.preflight,
     ):
         try:
@@ -55,6 +57,8 @@ def check(adapter, *, judge=False) -> list[str]:
             errors.append(str(exc))
 
     bench = adapter.spec.name.split("-", 1)[0]
+    if bench == "flutter":
+        return errors
     name = {"jb": "job-bench-eval", "lab": "harvey-labs", "wb": "workbuddy-bench"}[bench]
     repo = config.DEPENDENCIES / name
     for dependency in (name, "opencode"):

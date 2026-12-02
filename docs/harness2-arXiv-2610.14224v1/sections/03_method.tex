@@ -1,0 +1,263 @@
+\section{\ours}
+
+We first define recursive agent harnessing and its open-world setting
+(\S\ref{sec:method}). We then present task-level recursion for refining
+the execution harness (\S\ref{sec:task-recursion}), followed by
+harnessing-level recursion for updating the improvement harness across
+tasks (\S\ref{sec:outer}).
+
+\subsection{Recursive Agent Harnessing}
+\label{sec:method}
+\label{sec:setup}
+
+\noindent\textbf{Harness Configuration and Setting.}
+Let $\mathcal{M}$ be a model with frozen parameters. A \emph{harness}
+$\mathcal{H}=(c^1,\ldots,c^K)$ consists of $K$ editable components,
+with $c^i$ denoting component $i\in\{1,\ldots,K\}$. It
+composes with $\mathcal{M}$ to form an agent
+$\mathcal{A}(\cdot;\mathcal{M},\mathcal{H})$ without changing its
+weights~\citep{lee2026metaharness,huang2026memoharness,qian2026ai4ai}.
+For the execution harness, we adopt the file-level decomposition of
+AHE~\citep{lin2026agentic} and extend it by one component, exposing
+$K=8$ components: a system prompt,
+guardrails, memory, skills, tool guidance, scripts, subagents, and a
+middleware plugin. Each component is mounted as a file in the runtime.
+Figure~\ref{fig:components} shows their runtime roles, and
+Table~\ref{tab:components} in Appendix~\ref{app:components} lists their
+files, activation, and definitions. We study harness evolution over a
+stream of $N$ open-world tasks $q_1,\ldots,q_N$, without ground-truth
+answers or labeled validation feedback.
+Each task starts from the common execution harness $\mathcal{H}_0$.
+The pipeline may rerun the current task within a bounded budget before
+returning its final deliverable.
+
+\noindent\textbf{Recursive Agent Harnessing.}
+Recursive self-improvement (RSI) is the capability of an AI system to turn
+execution outcomes and internal reflections into persistent changes to
+itself, such that these changes also affect how later improvements are
+generated, evaluated, and retained~\citep{duan2026rsi}. The object of such
+changes varies: model weights, as in self-rewarding language
+models~\citep{yuan2024selfrewarding}; improvement programs, as in
+STOP~\citep{zelikman2024stop}; and agent code, as in the Darwin
+G\"odel Machine~\citep{zhang2025dgm}. The agent harness can be such an
+object as well. It is the system surrounding a base model that enables
+it to act as an autonomous agent
+($\text{Agent}=\text{Model}+\text{Harness}$), without changing the
+model weights~\citep{weng2026harness}. We call the process of optimizing
+this layer \emph{harnessing}. Rather than only revising an execution harness under
+a fixed improvement procedure~\citep{lee2026rhi,lee2026metaharness},
+we also update the harness guiding future revisions:
+
+\begin{conceptbox}{Definition: Recursive Agent Harnessing}
+\emph{Recursive agent harnessing} couples two recursive updates:
+\textbf{task-level recursion} refines the current execution harness
+using generated harnesses and execution evidence;
+\textbf{harnessing-level recursion} updates the improvement harness
+that guides this refinement, using adopted harnesses and
+improvement experience after each task to inform subsequent
+refinement.
+\end{conceptbox}
+
+Recursive agent harnessing thus extends the model--harness view
+from an agent that executes tasks to an agent that also learns
+how to improve its harness: the execution harness is the system
+being improved, and the improvement harness is the mechanism
+that improves it. In \ours{}, as shown in Figure~\ref{fig:harnessmind}, the
+\emph{execution harness} is refined for the
+current task, while the \emph{continual improvement harness}
+supports refinement across tasks. The improvement harness
+remains fixed during task-level recursion and is updated
+afterward through its \emph{harness improvement library}.
+This library retains adopted harnesses together with lessons
+from their refinement, making both available for reuse and
+adaptation in subsequent proposals and composition.
+
+
+
+\subsection{Task-Level Recursion}
+\label{sec:task-recursion}
+
+Task-level recursion aims to improve the execution harness for the
+current task. The challenge in our open-world setting is to guide
+revisions without ground-truth feedback. We therefore introduce a
+\emph{contrastive improvement step} that proposes changes, executes
+them, and examines their behavioral consequences. Building on this
+step, parallel and sequential recursion use the generated harnesses
+and execution evidence for further refinement.
+
+\Needspace{4\baselineskip}
+\subsubsection{A Contrastive Improvement Step}
+\label{sec:step}
+\input{figures/harnessmind_block}
+
+A contrastive step consists of \textbf{Propose}, \textbf{Probe}, and
+\textbf{Compose}. Let $e=(\tau,y)$ denote an execution record, with
+trajectory $\tau$ and deliverable $y$. The step applies an improvement
+operation $\Phi$ to the current execution harness $\mathcal{H}$ and
+the available task-local execution and improvement history $\mathcal{E}$:
+\begin{equation}
+  (\mathcal{H}',e',\xi)
+  = \Phi(q_t,\mathcal{H},\mathcal{E};\mathcal{R}_t).
+  \label{eq:improvement-layer}
+\end{equation}
+It returns a successor harness $\mathcal{H}'$, its execution record
+$e'$, and a step record $\xi$ containing the reference executions,
+candidate harnesses and probes, composition decisions, and successor
+execution. The model and environment are omitted because they stay
+unchanged; the improvement harness $\mathcal{R}_t$ also remains fixed
+throughout the task.
+
+\noindent\textbf{Propose.}
+The pipeline first obtains a reference execution
+$e^0\sim\mathcal{A}(q_t;\mathcal{M},\mathcal{H})$.
+Here $\sim$ denotes sampling an execution from the agent. The reference reveals how the
+harness behaves, not whether its deliverable is correct. Conditioned on
+the task, current harness, reference, earlier history, and library in
+$\mathcal{R}_t$, the pipeline proposes two candidates. The
+\textbf{invariant} candidate targets agentic deficiencies that may recur
+across domains, such as planning, tool use, context management, or
+delegation. The \textbf{domain-specific} candidate targets the knowledge,
+procedures, and constraints of the current domain or environment.
+Each candidate is an executable harness obtained by editing the current
+harness's component files. Proposals may reuse or adapt
+existing harness components from the library, but task-specific facts
+must be checked against the current task's evidence.
+
+\noindent\textbf{Probe.}
+Each candidate harness is executed on the same task under matched
+model and environment configurations. Comparing its trajectory and
+deliverable with those of the reference execution yields a
+\textbf{behavioral contrast}, providing evidence of whether the edits
+mitigate the targeted deficiency, leave the relevant behavior unchanged,
+or introduce regressions. These contrasts inform subsequent composition
+rather than verify task correctness, as execution stochasticity and
+shared model biases limit the reliability of the evidence.
+
+\noindent\textbf{Compose.}
+The pipeline reads the reference, candidate harnesses, their diffs
+against the current harness, and all available task-local execution
+evidence to form the successor $\mathcal{H}'$.
+Composition is selective: it may merge supported changes, revise
+conflicting edits, adopt one candidate, or preserve the current harness.
+Each decision is tied to a concrete observation rather than a presumed
+score gain. The composed harness is then executed to produce $e'$,
+and the decisions and their evidence are recorded in $\xi$.
+The step therefore returns an executed successor together with the
+evidence and decisions behind its refinement.
+
+\subsubsection{Parallel and Sequential Recursion}
+\label{sec:recipe}
+\input{figures/scaling_block}
+
+Building on the contrastive improvement step, we introduce two
+forms of task-level recursion (Figure~\ref{fig:scaling}): \emph{parallel recursion} composes
+refinements from multiple candidate harnesses and their executions,
+while \emph{sequential recursion} carries the refined harness and
+execution evidence into subsequent steps. A positive integer $k$
+controls the exploration budget: $k$ candidates per scope and
+$k$ compositions in parallel, or $k$ chained steps in sequence.
+The improvement harness $\mathcal{R}_t$ remains fixed throughout.
+
+\noindent\textbf{Parallel Recursion.}
+Parallel recursion follows the aggregation principle of RSA~\citep{venkatraman2025rsa}, but operates on executable
+harnesses and their behavioral consequences rather than reasoning
+outputs. The pipeline collects $k$ reference executions of the current
+harness $\mathcal{H}$, then independently proposes and probes
+$k$ invariant and $k$ domain-specific candidates. Let $\mathcal{B}$
+denote the reference executions and $\mathcal{P}$ the pool of
+candidate harnesses paired with their execution records.
+Each of $k$ independent composition sessions receives the full pool:
+\begin{equation}
+  \mathcal{H}'_j
+  = \textsc{Compose}_j
+    (q_t,\mathcal{H},\mathcal{B},\mathcal{P};\mathcal{R}_t),
+  \qquad j=1,\ldots,k.
+  \label{eq:parallel-recursion}
+\end{equation}
+Each session selectively combines or revises supported edits to
+produce a successor $\mathcal{H}'_j$, which is then executed.
+The recursive update thus uses generated harnesses and execution
+evidence for further refinement, not merely output ranking.
+Our implementation performs one population update; $k$ controls
+its width rather than its depth.
+
+\noindent\textbf{Sequential Recursion.}
+Sequential recursion applies iterative self-refinement
+\citep{madaan2023selfrefine} to the execution harness.
+Starting from $\mathcal{H}^{(0)}=\mathcal{H}_0$, it chains $k$
+contrastive steps, each conditioned on the preceding harness
+and accumulated execution history $\mathcal{E}^{(r-1)}$:
+\begin{equation}
+  (\mathcal{H}^{(r)},e^{(r)},\xi^{(r)})
+  = \Phi(q_t,\mathcal{H}^{(r-1)},\mathcal{E}^{(r-1)};
+         \mathcal{R}_t),
+  \qquad r=1,\ldots,k.
+  \label{eq:sequential-recursion}
+\end{equation}
+Here, $\Phi$ is the contrastive step defined in
+Equation~\ref{eq:improvement-layer}, returning the refined harness,
+its execution record $e^{(r)}$, and the step record $\xi^{(r)}$.
+The initial history contains $k$ base executions and is extended
+after each step with $\xi^{(r)}$. Later steps can therefore retain,
+revise, or correct earlier changes using both current and
+previous evidence.
+
+\noindent\textbf{Final Selection.}
+For $k>1$, an agentic selector compares anonymized deliverables
+against the task request and source materials. It returns an
+existing output without access to its originating harness or
+synthesizing new content. The corresponding harness is denoted
+$\mathcal{H}_t^\star$, where the star indicates adoption rather
+than verified optimality. Selection adds no harness revision.
+At $k=1$, both forms reduce to the basic contrastive step and
+bypass selection. Appendix~\ref{app: prompt} provides the stage prompts.
+
+\subsection{Harnessing-Level Recursion}
+\label{sec:outer}
+
+Harnessing-level recursion uses the experience of refining the
+current execution harness to improve future harnessing. After each
+task, the pipeline updates the library within the improvement
+harness $\mathcal{R}_t$, making adopted harnesses and lessons from
+their refinement available to subsequent tasks.
+
+\noindent\textbf{Reflect on the Improvement Process.}
+After returning the deliverable, the pipeline reviews the complete
+improvement record, denoted by $\mathcal{D}_t$. This record includes
+reference executions, candidate harnesses and probes, composition
+decisions, and the selected result. Reflection extracts lessons
+about which changes addressed the observed deficiencies, under
+what conditions, and with what consequences. Lessons are retained
+only when supported by execution contrasts; selecting an output
+alone does not establish transferability.
+
+\noindent\textbf{Update the Improvement Harness.}
+The pipeline retains the adopted harness $\mathcal{H}_t^\star$
+and supported lessons in the \emph{harness improvement library}.
+We summarize reflection and the resulting library update~as
+\begin{equation}
+  \mathcal{R}_{t+1}
+  = \textsc{Update}
+    (\mathcal{R}_t,\mathcal{H}_t^\star,\mathcal{D}_t).
+  \label{eq:outer-recursion}
+\end{equation}
+Each library entry contains an executable harness and an
+\texttt{EXPERIENCE.md} recording the applicable situation,
+lessons, and supporting evidence. An index enables subsequent
+sessions to inspect relevant entries on demand. Existing harnesses
+provide components for direct reuse or adaptation, while the
+accompanying experience guides their application. When evidence
+is insufficient, reflection adds no new experience entry.
+Appendix~\ref{app: ours_config} describes the library organization.
+
+\noindent\textbf{Reuse in Subsequent Improvement.}
+The next task starts from the common execution harness
+$\mathcal{H}_0$, but refinement is guided by the updated
+improvement harness $\mathcal{R}_{t+1}$. Earlier components are
+selectively reused or adapted through Propose, rather than
+automatically inherited; accumulated experience also informs
+Probe and Compose. Model weights, stage instructions, and the
+decision rule remain fixed, while the library evolves. Increasing task-level exploration produces additional execution
+evidence and composition decisions from which future harnessing
+can learn. Figure~\ref{fig:transfer} examines this connection using
+libraries accumulated under different recursion budgets.

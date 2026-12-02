@@ -1,0 +1,66 @@
+
+
+\begin{table}[H]
+\centering
+\caption{The eight components of the \ours{} harness, grouped by the part of the
+runtime they modify. Each is a file, so an edit is a diff; \emph{activation}
+states when a component reaches the model.}
+\label{tab:components}
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.24}
+\begin{tabular}{@{}M{0.19\textwidth}M{0.24\textwidth}C{0.11\textwidth}M{0.36\textwidth}@{}}
+\arrayrulecolor{appdeep}
+\toprule
+\addlinespace[1.5pt]
+\tablehead{Group} & \tablehead{Component} & \tablehead{Activation} & \tablehead{Definition} \\
+\addlinespace[3.5pt]
+\specialrule{1.1pt}{0pt}{0pt}
+\arrayrulecolor{tblline}
+\addlinespace[2.5pt]
+\groupcell{4}{Context construction}{What enters the context, and when.}
+  & \compcell{C1}{System prompt}{systemprompt.md}
+  & \stagecell{Every}{call}
+  & \defcell{Persona and top-level procedure followed on all tasks.} \\
+\cmidrule(l){2-4}
+  & \compcell{C2}{Guardrails}{guardrails.md}
+  & \stagecell{Every}{call}
+  & \defcell{Hard constraints that hold regardless of task or tool.} \\
+\cmidrule(l){2-4}
+  & \compcell{C3}{Memory}{LongTermMEMORY.md}
+  & \stagecell{Every}{call}
+  & \defcell{Durable domain facts persisted across tasks in a domain.} \\
+\cmidrule(l){2-4}
+  & \compcell{C6}{Skills}{skills/$\langle$n$\rangle$/SKILL.md \newline skills/$\langle$n$\rangle$/scripts/*}
+  & \stagecell{\texttt{skill}}{tool}
+  & \defcell{Specialist procedure loaded into context only when invoked, so it
+    costs nothing on tasks that do not need it.} \\
+\midrule
+\groupcell{2}{Tool interface}{Tools and guidance.}
+  & \compcell{C4}{Tool guidance}{tool\_descriptions/ \newline tool\_guidance.md}
+  & \stagecell{Every}{call}
+  & \defcell{When and how each existing tool should be used.} \\
+\cmidrule(l){2-4}
+  & \compcell{C7}{Scripts}{scripts/$\langle$name$\rangle$.py}
+  & \stagecell{Run via}{bash}
+  & \defcell{A new deterministic capability, executed instead of being reasoned
+    through token by token.} \\
+\midrule
+\groupcellone{Orchestration}{How many model contexts exist, and how work is
+split between them.}
+  & \compcell{C5}{Subagents}{sub\_agents/$\langle$n$\rangle$/AGENT.md}
+  & \stagecell{\texttt{task}}{tool}
+  & \defcell{Delegated worker running in its \emph{own} context window and
+    returning only its result: the sole component that adds an inference
+    context.} \\
+\midrule
+\groupcellone{Middleware control}{Code interposed in the tool loop, outside the
+model's discretion.}
+  & \compcell{C8}{Plugin}{plugin/$\langle$name$\rangle$.ts}
+  & \stagecell{Inside the}{tool loop}
+  & \defcell{Hook around tool calls and turn boundaries: it \emph{enforces} a behavior rather than \emph{instructs} it.} \\
+\arrayrulecolor{appdeep}
+\bottomrule
+\end{tabular}
+\arrayrulecolor{black}
+\end{table}

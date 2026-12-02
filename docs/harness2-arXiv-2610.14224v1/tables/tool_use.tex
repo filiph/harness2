@@ -1,0 +1,20 @@
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Average number of tool calls per task and tool-error rate on
+WorkBuddy-Bench, JobBench, and LAB (Gemini~3.5~Flash, OpenCode, $k{=}1$).
+\ours{} lowers the tool-error rate on every benchmark; it makes fewer calls
+on WorkBuddy-Bench and more on JobBench and LAB.}
+\label{tab:tool-use}
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{2}{c}{\textbf{WorkBuddy-Bench}} & \multicolumn{2}{c}{\textbf{JobBench}} & \multicolumn{2}{c}{\textbf{LAB}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+\textbf{Method} & \#Tool calls & Error (\%) & \#Tool calls & Error (\%) & \#Tool calls & Error (\%) \\
+\midrule
+Base harness & 20.0 & 0.8 & 27.4 & 14.4 & 20.8 & 2.0 \\
+\ours{}      & 17.8\dn{11.0\%} & 0.5\dn{37.5\%} & 32.8\up{19.7\%} & 9.1\dn{36.8\%} & 25.2\up{21.2\%} & 1.6\dn{20.0\%} \\
+\bottomrule
+\end{tabular}
+\end{table}

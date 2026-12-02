@@ -23,6 +23,7 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -33,6 +34,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .. import config
+from ..substrate.opencode_v2 import assistant_text, openrouter_key_from_db, parse_v2_events
 from .spec import ChannelSpec
 
 SYSTEM_ARG_MAX = 120_000
@@ -105,6 +107,10 @@ class Proposer:
                 }
             )
         else:
+            if self.spec.kind == "opencode_v2" and not self.spec.model.startswith("google-vertex"):
+                # The local OpenCode V2 binary reads its own provider auth (e.g.
+                # OPENROUTER_API_KEY kept above); no Vertex env vars unless asked for.
+                return e
             e.update(
                 {
                     "GOOGLE_VERTEX_PROJECT": self.project,
@@ -150,9 +156,12 @@ class Proposer:
                 if context_dir and Path(context_dir).is_dir():
                     shutil.copytree(context_dir, tmp / "context", dirs_exist_ok=True)
                 with _SEM if _SEM is not None else contextlib.nullcontext():
-                    text, cost, err = (
-                        self._claude_cli if self.spec.kind == "claude_cli" else self._opencode
-                    )(tmp, mission, system, wall)
+                    if self.spec.kind == "opencode_v2":
+                        text, cost, err = self._opencode_v2(tmp, mission, system, wall, harvest)
+                    else:
+                        text, cost, err = (
+                            self._claude_cli if self.spec.kind == "claude_cli" else self._opencode
+                        )(tmp, mission, system, wall)
                 spent_usd += cost
                 if not text.strip():
                     last = err or "empty reply"
@@ -301,6 +310,110 @@ class Proposer:
         if text.strip():
             return text, cost, ""
         tail = _strip_oc_banner(p.stderr or "").strip()[-300:]
+        return "", cost, f"rc={p.returncode}: {err or tail or 'empty reply'}"
+
+    def _opencode_v2(
+        self, cwd: Path, mission: str, system: str, wall: int, harvest: str | None = None
+    ) -> tuple[str, float, str]:
+        """One improver session on the local OpenCode V2 binary, fully XDG-isolated.
+
+        Writes MISSION.md and output/ in `cwd`, fences the session to `cwd` with a minimal
+        `opencode.jsonc`, and runs `opencode run --standalone --auto --archived --format json
+        --model <self.spec.model>` (a `#variant` rides verbatim inside the model id; there
+        is no `--variant` flag on V2). Never touches config.OPENCODE_DIR or config.BUN.
+        """
+        (cwd / "MISSION.md").write_text(
+            (f"{system}\n\n---\n\n" if system else "") + mission, encoding="utf-8"
+        )
+        out = cwd / "output"
+        out.mkdir(exist_ok=True)
+
+        xdg = cwd / ".oc_xdg"
+        cfg_home = xdg / "config"
+        data_home = xdg / "data"
+        state_home = xdg / "state"
+        for d in (cfg_home, data_home, state_home):
+            d.mkdir(parents=True, exist_ok=True)
+        oc_cfg_dir = cfg_home / "opencode"
+        oc_cfg_dir.mkdir(parents=True, exist_ok=True)
+        (oc_cfg_dir / "opencode.jsonc").write_text(
+            json.dumps(
+                {
+                    "$schema": "https://opencode.ai/config.json",
+                    "agents": {"build": {"steps": self.spec.steps}},
+                    "permissions": [
+                        {"action": "skill", "resource": "*", "effect": "deny"},
+                        {"action": "external_directory", "resource": "*", "effect": "deny"},
+                        {"action": "external_directory", "resource": str(cwd), "effect": "allow"},
+                        {
+                            "action": "external_directory",
+                            "resource": f"{cwd}/**",
+                            "effect": "allow",
+                        },
+                        {"action": "edit", "resource": f"{cwd}/**", "effect": "allow"},
+                    ],
+                },
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+
+        env = self.env()
+        if not os.environ.get("OPENROUTER_API_KEY"):
+            # Auth fallback: pull an OpenRouter key out of the local OpenCode V2 auth db.
+            key = openrouter_key_from_db(
+                Path.home() / ".local" / "share" / "opencode" / "opencode.db"
+            )
+            if key:
+                env["OPENROUTER_API_KEY"] = key
+        env["XDG_CONFIG_HOME"] = str(cfg_home)
+        env["XDG_DATA_HOME"] = str(data_home)
+        env["XDG_STATE_HOME"] = str(state_home)
+        env["OPENCODE_DB"] = ":memory:"
+
+        prompt = (
+            "Read MISSION.md first. Do what it asks. Reply with the requested output as "
+            "your final message AND save it verbatim to output/answer.md."
+        )
+        cmd = [
+            config.OPENCODE_BIN,
+            "run",
+            "--standalone",
+            "--auto",
+            "--archived",
+            "--format",
+            "json",
+            "--model",
+            self.spec.model,
+            "--title",
+            "harness2-proposer",
+            prompt,
+        ]
+        p = subprocess.run(
+            cmd,
+            cwd=cwd,
+            env=env,
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=wall,
+        )
+        events = cwd / "events.jsonl"
+        events.write_text(p.stdout or "", encoding="utf-8")
+        parsed = parse_v2_events(events, obs_trunc=50_000, max_chars=1_000_000)
+        cost = parsed.telemetry["cost_usd"]
+        err = "; ".join(parsed.telemetry["errors"])[-300:]
+        text = assistant_text(events)
+        if p.returncode != 0 and not text.strip():
+            tail = (p.stderr or "").strip()[-300:]
+            return "", cost, f"rc={p.returncode}: {err or tail or 'empty reply'}"
+        ans = out / "answer.md"
+        if ans.is_file() and ans.read_text(errors="replace").strip():
+            return ans.read_text(errors="replace"), cost, ""
+        if text.strip():
+            return text, cost, ""
+        tail = (p.stderr or "").strip()[-300:]
         return "", cost, f"rc={p.returncode}: {err or tail or 'empty reply'}"
 
     def _harvest(self, tmp: Path, sub: str, label: str, cache_key: str = "") -> Path | None:

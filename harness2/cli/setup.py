@@ -25,7 +25,7 @@ from harness2 import config, install
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("benchmark", choices=("jb", "lab", "wb"))
+    p.add_argument("benchmark", choices=("jb", "lab", "wb", "flutter"))
     p.add_argument(
         "--subset",
         choices=("office", "web", "code"),
@@ -38,6 +38,28 @@ def main(argv=None):
     if args.subset and args.benchmark != "wb":
         p.error("--subset only applies to wb")
     dry = args.dry_run
+
+    if args.benchmark == "flutter":
+        if args.substrate != "oc":
+            p.exit(1, "flutter benchmark currently only supports substrate oc (OpenCode V2)\n")
+        print("Checking prerequisites for flutter benchmark...", flush=True)
+        missing_bin = [b for b in ("opencode", "git", "flutter", "dart") if not shutil.which(b)]
+        if missing_bin and not dry:
+            p.exit(1, f"Missing binary on PATH: {', '.join(missing_bin)}\n")
+        if missing_bin:
+            print(f"Note missing binary: {', '.join(missing_bin)}")
+        for subdir in ("apps", "seed", "tasks", "splits", "generations/gen0"):
+            d = config.FLUTTER_DIR / subdir
+            if not dry:
+                d.mkdir(parents=True, exist_ok=True)
+            print(f"Ensure directory: {d}", flush=True)
+        print(
+            "Setup complete for flutter benchmark."
+            if not dry
+            else "Setup plan complete for flutter."
+        )
+        return 0
+
     missing = install.missing_runners()
     if missing and not dry:
         p.exit(1, f"setup failed: {missing}\n")

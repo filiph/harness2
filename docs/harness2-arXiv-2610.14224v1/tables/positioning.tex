@@ -1,0 +1,66 @@
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Comparison of harness improvement methods.}
+\emph{Both} denotes offline preparation and test-time adaptation.
+\emph{Label} indicates external correctness supervision;
+\emph{Streaming}, one-pass task or batch updates;
+\emph{Scaling}, a test-time scaling study; and
+\emph{Improver Update}, updates to editing guidance or editor parameters
+beyond changes to the execution artifact.
+Appendix~\ref{app:comparison-criteria} defines the criteria.}
+\label{tab:positioning}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.02}
+\begin{tabular}{@{}M{\dimexpr0.46\linewidth-12\tabcolsep\relax}
+M{0.135\linewidth}C{0.065\linewidth}C{0.06\linewidth}
+C{0.11\linewidth}C{0.07\linewidth}C{0.10\linewidth}@{}}
+\arrayrulecolor{appdeep}
+\toprule
+\addlinespace[1.5pt]
+\tablehead{Method} & \tablehead{Object} & \tablehead{Stage}
+  & \mbox{\tablehead{Label}} & \mbox{\tablehead{Streaming}} & \mbox{\tablehead{Scaling}}
+  & \shortstack{\tablehead{Improver}\\\tablehead{Update}} \\
+\addlinespace[3.5pt]
+\specialrule{1.1pt}{0pt}{0pt}
+\arrayrulecolor{tblline}
+\addlinespace[2.5pt]
+DSPy  {\scriptsize\citep{khattab2024dspy}}          & Prompts          & Offline & \cmark & \xmark & \xmark & \xmark \\
+GEPA  {\scriptsize\citep{agrawal2025gepa}}          & Prompts          & Offline & \cmark & \xmark & \xmark & \xmark \\
+ADAS  {\scriptsize\citep{hu2025adas}}               & Agent Design     & Offline & \cmark & \xmark & \xmark & \cmark \\
+AFlow  {\scriptsize\citep{zhang2025aflow}}          & Agent Workflow   & Offline & \cmark & \xmark & \xmark & \cmark \\
+Meta-Harness  {\scriptsize\citep{lee2026metaharness}} & Harness   & Offline & \cmark & \xmark & \xmark & \cmark \\
+AI4AI  {\scriptsize\citep{qian2026ai4ai}}           & Harness          & Offline & \cmark & \xmark & \xmark & \cmark \\
+AHE  {\scriptsize\citep{lin2026agentic}}                & Harness          & Offline & \cmark & \xmark & \xmark & \cmark \\
+DarwinX  {\scriptsize\citep{zhang2026darwinx}}      & Harness          & Offline & \cmark & \xmark & \xmark & \cmark \\
+EvolveNet  {\scriptsize\citep{nie2026evolvenet}}    & Harness   & Offline & \cmark & \xmark & \xmark & \xmark \\
+HELIX  {\scriptsize\citep{fan2026helix}}            & Harness & Offline & \cmark & \xmark & \xmark & \xmark \\
+HarnessX  {\scriptsize\citep{chen2026harnessx}}          & Harness + Weights & Offline & \cmark & \xmark & \xmark & \cmark \\
+HarnessCompass  {\scriptsize\citep{zhang2026harnesscompass}} & Harness      & Offline & \cmark & \xmark & \xmark & \xmark \\
+MetaSkill-Evolve  {\scriptsize\citep{wang2026metaskill}} & Skills  & Offline & \cmark & \xmark & \xmark & \cmark \\
+HSI  {\scriptsize\citep{zhou2026hsi}}               & Harness + Strategy & Offline  & \cmark & \xmark & \xmark & \cmark \\
+\addlinespace[3pt]
+MemoHarness  {\scriptsize\citep{huang2026memoharness}} & Harness        & Both & \cmark & \xmark & \xmark & \cmark \\
+Recuris  {\scriptsize\citep{yu2026recuris}}         & Memory Control   & Both & \cmark & \xmark & \cmark & \xmark \\
+Harness-R1  {\scriptsize\citep{shao2026harnessr1}}  & Harness     & Both & \cmark & \xmark & \xmark & \cmark \\
+JIT-Agent  {\scriptsize\citep{zhang2026jitagent}}   & Harness & Both & \cmark & \cmark & \xmark & \cmark \\
+\addlinespace[3pt]
+ReasoningBank  {\scriptsize\citep{ouyang2026reasoningbank}} & Memory          & Online  & \xmark & \cmark & \cmark & \xmark \\
+HyperSkill  {\scriptsize\citep{xu2026hyperskill}}   & Skills     & Online  & \cmark & \cmark & \xmark & \xmark \\
+RHI  {\scriptsize\citep{lee2026rhi}}                & Agent Workflow  & Online  & \xmark & \xmark & \xmark & \xmark \\
+Harness Scaling {\scriptsize\citep{wang2026rethinking}} & Harness & Online & \xmark & \xmark & \cmark & \xmark \\
+TTHE  {\scriptsize\citep{nie2026tthe}}              & Harness  & Online  & \cmark & \cmark & \xmark & \xmark \\
+Evo-Harness  {\scriptsize\citep{wei2026evoharness}} & Skills           & Online  & \cmark & \cmark & \xmark & \xmark \\
+Adaptive AH  {\scriptsize\citep{liu2026adaptiveah}}  & Harness     & Online  & \cmark & \cmark & \xmark & \cmark \\
+Continual Harness {\scriptsize\citep{karten2026continual}} & Harness & Online & \xmark & \xmark & \xmark & \cmark \\
+HCL {\scriptsize\citep{kang2026harness}} & Harness & Online & \cmark & \xmark & \xmark & \xmark \\
+\arrayrulecolor{appdeep}
+\specialrule{0.6pt}{2pt}{2pt}
+\arrayrulecolor{tblline}
+\ours{}                                                     & Harness          & Online  & \xmark & \cmark & \cmark & \cmark \\
+\arrayrulecolor{appdeep}
+\bottomrule
+\end{tabular}
+\arrayrulecolor{black}
+\end{table}

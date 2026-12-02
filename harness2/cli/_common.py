@@ -27,7 +27,7 @@ from ..core import library as LIB
 from ..core import schedule as SCHED
 from ..core.spec import BenchmarkAdapter
 
-BENCHES = ("jb", "wb", "lab")
+BENCHES = ("jb", "wb", "lab", "flutter")
 WB_SUBSETS = ("office", "web", "code")
 SUBSTRATES = ("oc", "cx")
 
@@ -62,6 +62,14 @@ def make_adapter(
         from ..benchmarks.jobbench import JobBenchAdapter
 
         return JobBenchAdapter(substrate=substrate, split_file=split_file)
+    if bench == "flutter":
+        if substrate != "oc":
+            raise ValueError(f"--bench flutter requires --substrate oc, got {substrate!r}")
+        if subset:
+            raise ValueError(f"--subset does not apply to --bench flutter, got {subset!r}")
+        from ..benchmarks.flutter import FlutterAdapter
+
+        return FlutterAdapter(split_file=split_file)
     from ..benchmarks.lab import LabAdapter
 
     return LabAdapter(substrate=substrate, split_file=split_file)
@@ -72,13 +80,17 @@ def runs_root_for(adapter: BenchmarkAdapter) -> Path:
     return adapter.spec.runs_root / "adapt"
 
 
-def library_root_for(adapter: BenchmarkAdapter, k: int, *, seed: int | None, tag: str = "") -> Path:
+def library_root_for(
+    adapter: BenchmarkAdapter, k: int, *, seed: int | None, tag: str = "", split: str = "all"
+) -> Path:
     """Per-(benchmark, substrate, k, seed, tag) experience-library root (the improver's R).
 
     Separate seeds and tags keep independent task streams from sharing entries.
     """
     SCHED.validate_tag(tag)
     variant = adapter.substrate.name
+    if split != "all":
+        variant += f"-{split}"
     if seed is not None:
         variant += f"-s{int(seed)}"
     if tag:

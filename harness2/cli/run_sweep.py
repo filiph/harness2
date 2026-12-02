@@ -142,10 +142,10 @@ def _main(args: argparse.Namespace) -> int:
     _stream_for(adapter, args)
     from ..preflight import require_ready
 
-    require_ready(adapter, judge=True)
+    require_ready(adapter, judge=adapter.spec.needs_judge_model)
 
     runs_root = C.runs_root_for(adapter)
-    library_root = C.library_root_for(adapter, args.k, seed=args.seed)
+    library_root = C.library_root_for(adapter, args.k, seed=args.seed, split=args.split)
     summary_ns = C.summary_namespace(adapter, args.k, seed=args.seed)
     _check_identity(adapter, args, runs_root / summary_ns)
     prop = Proposer(adapter.spec.channels["proposer"], audit_dir=runs_root / "_audit" / summary_ns)

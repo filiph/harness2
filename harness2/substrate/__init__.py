@@ -12,15 +12,17 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""The two solver substrates behind one interface (substrate/base.py).
+"""The solver substrates behind one interface (substrate/base.py).
 
 `OpencodeSubstrate` carries OPENCODE_SURFACE and three install modes; `CodexSubstrate`
-carries CODEX_SURFACE and one. Benchmark adapters supply the launcher body.
+carries CODEX_SURFACE and one; `OpencodeV2Substrate` carries OPENCODE_V2_SURFACE and the
+local OpenCode V2 binary's xdg_config_v2 mode. Benchmark adapters supply the launcher body.
 """
 
 from .base import Install, Launcher, RunRequest, Substrate
 from .codex import CODEX_SURFACE, CodexSubstrate
 from .opencode import OPENCODE_SURFACE, OpencodeSubstrate
+from .opencode_v2 import OPENCODE_V2_SURFACE, OpencodeV2Substrate
 
 __all__ = [
     "Install",
@@ -29,6 +31,8 @@ __all__ = [
     "Substrate",
     "OpencodeSubstrate",
     "OPENCODE_SURFACE",
+    "OpencodeV2Substrate",
+    "OPENCODE_V2_SURFACE",
     "CodexSubstrate",
     "CODEX_SURFACE",
 ]
