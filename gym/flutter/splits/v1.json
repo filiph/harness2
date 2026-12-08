@@ -1,0 +1,17 @@
+{
+  "benchmark": "flutter",
+  "seed": 42,
+  "train_fraction": 0.6,
+  "train": [
+    "dashy_order_tracking_progress",
+    "giant_robot_cap_acceleration_velocity",
+    "giant_robot_weapon_codename_display",
+    "unsure_degenerate_range_simplification",
+    "unsure_formatter_thousands_separator"
+  ],
+  "test": [
+    "bespoke_news_async_error_display",
+    "dashy_assistant_model_dropdown_crash",
+    "giant_robot_prevent_loadout_collision"
+  ]
+}
