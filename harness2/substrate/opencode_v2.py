@@ -292,10 +292,12 @@ def write_rollout_config(
 
     mcp = _cfg(runtime_cfg, "mcp", {})
     servers = mcp.get("servers", {}) if isinstance(mcp, Mapping) else {}
+    if not servers:
+        servers = _cfg(runtime_cfg, "mcp_servers", {})
     enabled = {
         name: {k: v for k, v in srv.items() if k != "enabled"}
         for name, srv in servers.items()
-        if isinstance(srv, Mapping) and srv.get("enabled")
+        if isinstance(srv, Mapping) and srv.get("enabled", True)
     }
     if enabled:
         cfg["mcp"] = {"servers": enabled}
@@ -510,12 +512,14 @@ def assistant_text(path: Path) -> str:
     return "\n\n".join(texts)
 
 
-def openrouter_key_from_db(db_path: Path) -> str:
+def openrouter_key_from_db(db_path: Path | None = None) -> str:
     """Best-effort OpenRouter key lookup in the local OpenCode V2 auth database.
 
     Returns the first `sk-or-…` value found in any table, or "" when the db is missing or
     unreadable. Used as the auth fallback when `OPENROUTER_API_KEY` is not in the env.
     """
+    if db_path is None:
+        db_path = Path.home() / ".local" / "share" / "opencode" / "opencode.db"
     db_path = Path(db_path)
     if not db_path.is_file():
         return ""
@@ -532,8 +536,17 @@ def openrouter_key_from_db(db_path: Path) -> str:
                 continue
             for row in rows:
                 for value in row:
-                    if isinstance(value, str) and value.startswith("sk-or-"):
-                        return value
+                    if isinstance(value, str):
+                        if value.startswith("sk-or-"):
+                            return value
+                        if "sk-or-" in value:
+                            try:
+                                d = json.loads(value)
+                                k = d.get("key") or ""
+                                if isinstance(k, str) and k.startswith("sk-or-"):
+                                    return k
+                            except Exception:
+                                pass
     except sqlite3.Error:
         return ""
     finally:

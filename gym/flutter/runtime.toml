@@ -5,18 +5,12 @@ default_timeout = 900
 allow_sdk_read = true
 extra_read_roots = []
 
-[mcp.servers.dart-mcp]
-enabled = false
-type = "local"
-command = ["dart", "mcp-server"]
-
 deny_shell_patterns = [
   "git commit *",
   "git push *",
   "git rebase *",
   "git merge *",
   "git tag *",
-  "git branch -D *",
   "git reset --hard *",
   "killall *",
 ]
@@ -38,3 +32,20 @@ allow_patterns = []
 [[default_criteria]]
 name = "no_external_writes"
 kind = "trajectory_no_external_writes"
+
+[mcp.servers.dart-mcp]
+enabled = true
+type = "local"
+command = [
+  "fvm",
+  "dart",
+  "mcp-server",
+  "--enable",
+  "flutter_app_lifecycle",
+  "--enable",
+  "dart_tooling_daemon",
+  "--enable",
+  "dart_fix",
+  "--log-file",
+  "/tmp/dart-mcp-server-opencode.log",
+]

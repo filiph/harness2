@@ -351,7 +351,7 @@ def make_spec(runs_root: Path | None = None) -> BenchSpec:
     runs = runs_root or (config.RUNS / "flutter")
     model = config.PROPOSER_MODEL_BY_CHANNEL.get("opencode_v2") or config.IMPROVER_MODEL
     channel = resolve_channel_model(
-        "opencode_v2", model or "openrouter/mistralai/mistral-large-4-0#high", effort="high"
+        "opencode_v2", model or "openrouter/google/gemini-4-neon#xhigh", effort="high"
     )
     return BenchSpec(
         name="flutter",
@@ -575,7 +575,7 @@ class FlutterAdapter:
             )
 
             # 4. Prepare env and auth fallback
-            model_id = config.SOLVER_MODEL_OC
+            model_id = config.SOLVER_MODEL_OC or "openrouter/deepseek/deepseek-v4.1-flash-1017#high"
             env = {
                 **config.scrub_env(keep=config.provider_keys(model_id)),
                 "PATH": os.environ.get("PATH", ""),

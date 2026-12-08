@@ -20,8 +20,13 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import sys
 from collections import defaultdict
 from pathlib import Path
+
+repo_root = Path(__file__).resolve().parent.parent
+if str(repo_root) not in sys.path:
+    sys.path.insert(0, str(repo_root))
 
 from harness2.benchmarks.tasks import discover
 
@@ -31,13 +36,24 @@ def main(argv=None) -> int:
     p.add_argument("--bench", required=True, choices=("jb", "lab", "wb", "flutter"))
     p.add_argument("--subset", choices=("office", "web", "code"))
     p.add_argument("--seed", type=int, default=42)
-    p.add_argument("--train-fraction", type=float, default=0.5)
-    p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--train-fraction", type=float, default=0.6)
+    p.add_argument(
+        "--output",
+        type=Path,
+        default=None,
+        help="Output path (defaults to gym/<bench>/splits/v1.json for flutter)",
+    )
     args = p.parse_args(argv)
     if (args.bench == "wb") != bool(args.subset):
         p.error("--subset is required for wb and only applies to wb")
     if not 0 < args.train_fraction < 1:
         p.error("--train-fraction must be between 0 and 1")
+    output = args.output
+    if output is None:
+        if args.bench == "flutter":
+            output = repo_root / "gym" / "flutter" / "splits" / "v1.json"
+        else:
+            p.error("--output is required")
     try:
         by_domain = defaultdict(list)
         for task, domain in discover(args.bench, args.subset).items():
@@ -45,7 +61,7 @@ def main(argv=None) -> int:
         train, test = [], []
         for domain, ids in sorted(by_domain.items()):
             random.Random(f"{args.seed}:{domain}").shuffle(ids)
-            n = int(len(ids) * args.train_fraction)
+            n = round(len(ids) * args.train_fraction)
             train.extend(ids[:n])
             test.extend(ids[n:])
         data = {
@@ -55,13 +71,13 @@ def main(argv=None) -> int:
             "train": sorted(train),
             "test": sorted(test),
         }
-        args.output.parent.mkdir(parents=True, exist_ok=True)
-        with args.output.open("x", encoding="utf-8") as f:
+        output.parent.mkdir(parents=True, exist_ok=True)
+        with output.open("w", encoding="utf-8") as f:
             json.dump(data, f, indent=2)
             f.write("\n")
     except (OSError, ValueError) as exc:
         p.exit(1, f"error: {exc}\n")
-    print(f"{args.output}: {len(train)} train, {len(test)} test")
+    print(f"{output}: {len(train)} train, {len(test)} test")
     return 0
 
 

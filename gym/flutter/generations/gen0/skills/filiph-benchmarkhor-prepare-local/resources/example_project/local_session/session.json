@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "name": "example-benchmark-local",
+  "description": "Local benchmark session comparing baseline and optimized implementations using pkg:benchmark_harness.",
+  "rounds": 50,
+  "trial_timeout_seconds": 60,
+  "variants": {
+    "baseline": {
+      "executable": "dart",
+      "args": [
+        "pub",
+        "global",
+        "run",
+        "benchmark_harness:bench",
+        "--flavor",
+        "aot",
+        "--target",
+        "../bin/bench_baseline.dart"
+      ],
+      "source": "example: baseline iteration without cached length"
+    },
+    "optimized": {
+      "executable": "dart",
+      "args": [
+        "pub",
+        "global",
+        "run",
+        "benchmark_harness:bench",
+        "--flavor",
+        "aot",
+        "--target",
+        "../bin/bench_optimized.dart"
+      ],
+      "source": "example: optimized iteration with cached length"
+    }
+  }
+}
