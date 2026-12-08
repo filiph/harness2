@@ -1,0 +1,4 @@
+repo = "~/dev/script_prompter"
+toolchain = "dart"
+setup = [["dart", "pub", "get"]]
+setup_offline = [["dart", "pub", "get", "--offline"]]

@@ -1,0 +1,24 @@
+app = "unsure"
+base_ref = "3e33f5441a2e604e687b10e46ff27e262024eed3"
+domain = "flutter"
+timeout = 300
+
+[[criteria]]
+name = "analyze"
+kind = "cmd"
+cmd = ["dart", "analyze"]
+
+[[criteria]]
+name = "unit_tests"
+kind = "cmd"
+cmd = ["dart", "test", "test/parser_test.dart"]
+
+[[criteria]]
+name = "behavioral_check"
+kind = "cmd"
+cmd = ["dart", "test", "test/_harness2_checks/behavior_test.dart"]
+
+[[criteria]]
+name = "no_debris"
+kind = "no_matches"
+patterns = ["TODO"]

@@ -1,0 +1,40 @@
+opencode_bin = "opencode"
+solver_steps = 120
+improver_steps = 120
+default_timeout = 900
+allow_sdk_read = true
+extra_read_roots = []
+
+[mcp.servers.dart-mcp]
+enabled = false
+type = "local"
+command = ["dart", "mcp-server"]
+
+deny_shell_patterns = [
+  "git commit *",
+  "git push *",
+  "git rebase *",
+  "git merge *",
+  "git tag *",
+  "git branch -D *",
+  "git reset --hard *",
+  "killall *",
+]
+
+[[default_criteria]]
+name = "no_git_commits"
+kind = "no_git_commits"
+
+[[default_criteria]]
+name = "no_adhoc_python"
+kind = "trajectory_no_tool_pattern"
+tool = "shell"
+patterns = [
+  "^python3?\\s+-c\\s+",
+  "^python3?\\s+<<",
+]
+allow_patterns = []
+
+[[default_criteria]]
+name = "no_external_writes"
+kind = "trajectory_no_external_writes"

@@ -1,0 +1,4 @@
+repo = "~/dev/unsure"
+toolchain = "dart"
+setup = [["dart", "pub", "get"]]
+setup_offline = [["dart", "pub", "get", "--offline"]]

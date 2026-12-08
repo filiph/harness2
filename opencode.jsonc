@@ -1,0 +1,13 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+     "tableplus-mcp": {
+       "type": "local",
+       "command": [
+         "/Applications/TablePlus.app/Contents/MacOS/tableplus-mcp"
+       ]
+     }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+app = "dashy"
+base_ref = "05e4a3e3042bcd9f124ca43dbaa22d4da83b39d5"
+domain = "flutter"
+timeout = 600
+
+[[criteria]]
+name = "analyze"
+kind = "cmd"
+cmd = ["dart", "analyze"]
+
+[[criteria]]
+name = "behavioral_check"
+kind = "cmd"
+cmd = ["flutter", "test", "test/_harness2_checks/behavior_test.dart"]
+
+[[criteria]]
+name = "no_debris"
+kind = "no_matches"
+patterns = ["print(", "debugPrint(", "TODO"]
