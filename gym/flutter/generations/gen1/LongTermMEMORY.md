@@ -1,0 +1,6 @@
+# Local Machine & Toolchain Facts (macOS arm64)
+
+- **SDK & CLI tools**: Flutter 3.50.2 (stable) and Dart 3.14.2 (`macos_arm64` / `aarch64`) at `/Users/filiph/Applications/flutter/bin/` and on `PATH`, alongside `fvm` 4.3.2 (`/Users/filiph/Library/Application Support/Dart/install/bin/fvm`; prefix `dart`/`flutter` with `fvm` when `.fvmrc` or `.fvm/fvm_config.json` is present), `python3` 3.15.2, `uv` 0.13.12, `rg` 16.0.0, and `git`.
+- **Pre-existing SDK deprecation `info` noise**: Flutter `>= v3.47.0-0.0.pre` (including 3.50.2 on this machine) deprecates `package:flutter/material.dart` (`package:material_ui/material_ui.dart`) and `package:flutter/cupertino.dart` (`package:cupertino_ui/cupertino_ui.dart`), causing `dart analyze` to emit 100+ pre-existing `deprecated_member_use` `info` lines across untouched files. Diagnostic delimiters also vary across SDK versions (`-` vs `•`). Run `scripts/dart_verify.py` once rather than single-file analysis, stashing, or editing unrelated files.
+- **Slow commands**: Full-repo `dart analyze`, cold `flutter test`, and `build_runner` take tens of seconds; run static analysis once via `scripts/dart_verify.py` and pass targeted file paths to `flutter test`/`dart test`.
+- **macOS `zsh` quirk**: `status` is a read-only variable in `zsh`; use another variable (e.g., `rc=$?`) when capturing shell exit codes.
