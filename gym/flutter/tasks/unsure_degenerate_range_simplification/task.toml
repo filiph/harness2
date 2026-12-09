@@ -1,5 +1,5 @@
 app = "unsure"
-base_ref = "3e33f5441a2e604e687b10e46ff27e262024eed3"
+base_ref = "8b1ed04c7736ebfb3a3bec3d3785a791e1a32f32"
 domain = "flutter"
 timeout = 300
 
@@ -11,7 +11,7 @@ cmd = ["dart", "analyze"]
 [[criteria]]
 name = "unit_tests"
 kind = "cmd"
-cmd = ["dart", "test", "test/parser_test.dart"]
+cmd = ["dart", "test", "test/calculation_test.dart"]
 
 [[criteria]]
 name = "behavioral_check"

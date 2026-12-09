@@ -1,4 +1,5 @@
 repo = "~/dev/bespoke"
 toolchain = "flutter"
-setup = [["flutter", "pub", "get"], ["dart", "pub", "get", "--directory=filip_mcp"]]
-setup_offline = [["flutter", "pub", "get", "--offline"], ["dart", "pub", "get", "--offline", "--directory=filip_mcp"]]
+seed = "seed/bespoke"
+setup = [["flutter", "pub", "get"]]
+setup_offline = [["flutter", "pub", "get", "--offline"]]

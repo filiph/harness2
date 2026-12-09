@@ -69,6 +69,8 @@ FLUTTER_PROMPTS = BenchPrompts(
         "- inspect the codebase and understand requirements before modifying code\n"
         "- make minimal, idiomatic edits that fit existing architecture and patterns\n"
         "- run static analysis and targeted tests to confirm changes pass without regressions\n"
+        "- avoid performative busywork, repetitive command retries, and redundant tool loops\n"
+        "- diagnose cleanly and solve directly with minimal steps and token overhead\n"
         "- review the diff before finishing to eliminate unintended edits, print statements, and debris"
     ),
     dom_levers=(
@@ -78,8 +80,9 @@ FLUTTER_PROMPTS = BenchPrompts(
         "- preserve existing public interfaces and error handling semantics"
     ),
     yardstick=(
-        "Did the run diagnose the issue accurately, locate the right files, make scoped idiomatic "
-        "edits, run analysis and targeted tests, and inspect the final diff for cleanliness?"
+        "Did the run diagnose cleanly without wheel-spinning (no repetitive tool loops, no redundant "
+        "analyzer or git stash runs), make scoped idiomatic edits, verify accurately with targeted "
+        "tests, and inspect the final diff for cleanliness?"
     ),
     selection_checks=(
         "Prefer the change that directly satisfies the request with clean, idiomatic Flutter/Dart code; "
@@ -87,9 +90,10 @@ FLUTTER_PROMPTS = BenchPrompts(
         "matches existing project patterns; and contains no debris or unintended modifications."
     ),
     selection_lead=(
-        "CORRECTNESS AND CLEANLINESS FIRST. Pick the candidate that correctly implements the requested "
-        "behavior, satisfies analyzer and test checks, and maintains clean code hygiene. Reject "
-        "candidates with broken tests, analyzer warnings, or unrelated modifications."
+        "CORRECTNESS, CLEANLINESS, AND EFFICIENCY FIRST. Pick the candidate that correctly implements "
+        "the requested behavior with clean, idiomatic Flutter/Dart code; passes static analysis and tests; "
+        "and exhibits disciplined execution without wheel-spinning, repeated tool loops, or bloated "
+        "procedural bureaucracy. Reject candidates with broken tests, analyzer warnings, or unrelated modifications."
     ),
     selection_conformance="value_only",
     prompt_pack="breed",
@@ -103,6 +107,7 @@ class RuntimeConfig:
     improver_steps: int = 120
     default_timeout: int = 900
     allow_sdk_read: bool = True
+    base_generation: str = "gen0"
     extra_read_roots: list[str] = field(default_factory=list)
     deny_shell_patterns: list[str] = field(
         default_factory=lambda: [
@@ -162,6 +167,9 @@ class RuntimeConfig:
             improver_steps=int(data.get("improver_steps", 120)),
             default_timeout=int(data.get("default_timeout", 900)),
             allow_sdk_read=bool(data.get("allow_sdk_read", True)),
+            base_generation=str(
+                data.get("base_generation", os.environ.get("HARNESS2_BASE_GENERATION", "gen0"))
+            ),
             extra_read_roots=[str(r) for r in data.get("extra_read_roots", [])],
             deny_shell_patterns=[str(p) for p in data.get("deny_shell_patterns", [])]
             or cls().deny_shell_patterns,
@@ -273,13 +281,30 @@ def _sdk_root() -> Path | None:
 def stage_workspace(app: AppConfig, base_ref: str, dest: Path) -> tuple[float, str]:
     dest.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
+
+    # Link sibling repositories from dev directory into dest.parent for relative path dependencies
+    if app.repo and app.repo.parent.is_dir():
+        for sibling in app.repo.parent.iterdir():
+            if sibling.is_dir() and sibling.name != app.name:
+                sib_link = dest.parent / sibling.name
+                if not sib_link.exists():
+                    try:
+                        sib_link.symlink_to(sibling)
+                    except OSError:
+                        pass
+
     # 1. git archive
     archive_cmd = ["git", "-C", str(app.repo), "archive", base_ref]
     proc = subprocess.run(archive_cmd, capture_output=True, check=True)
     import io
 
+    def _safe_filter(member, path):
+        if member.issym() and member.linkname.startswith("/"):
+            return None
+        return tarfile.data_filter(member, path)
+
     with tarfile.open(fileobj=io.BytesIO(proc.stdout), mode="r:") as tf:
-        tf.extractall(dest, filter="data")
+        tf.extractall(dest, filter=_safe_filter)
 
     # 2. overlay seed
     if app.seed and app.seed.is_dir():
@@ -351,7 +376,7 @@ def make_spec(runs_root: Path | None = None) -> BenchSpec:
     runs = runs_root or (config.RUNS / "flutter")
     model = config.PROPOSER_MODEL_BY_CHANNEL.get("opencode_v2") or config.IMPROVER_MODEL
     channel = resolve_channel_model(
-        "opencode_v2", model or "openrouter/google/gemini-4-neon#xhigh", effort="high"
+        "opencode_v2", model or "openrouter/google/gemini-4-hydrogen", effort=""
     )
     return BenchSpec(
         name="flutter",
@@ -395,7 +420,7 @@ class FlutterAdapter:
         self.validate_static_tree(tree)
 
     def base_harness(self) -> Path:
-        base = self.gym_dir / "generations" / "gen0"
+        base = self.gym_dir / "generations" / self.runtime_cfg.base_generation
         if not base.is_dir():
             base.mkdir(parents=True, exist_ok=True)
             HT.write_tree(
@@ -454,8 +479,13 @@ class FlutterAdapter:
             )
             import io
 
+            def _safe_filter(member, path):
+                if member.issym() and member.linkname.startswith("/"):
+                    return None
+                return tarfile.data_filter(member, path)
+
             with tarfile.open(fileobj=io.BytesIO(tar_proc.stdout), mode="r:") as tf:
-                tf.extractall(tmp_dest, filter="data")
+                tf.extractall(tmp_dest, filter=_safe_filter)
             if app.seed and app.seed.is_dir():
                 shutil.copytree(app.seed, tmp_dest, dirs_exist_ok=True)
 
@@ -814,9 +844,39 @@ class FlutterAdapter:
                             except Exception:
                                 pass
                 criteria_results.append({"name": cname, "kind": kind, "passed": passed})
+            elif kind == "trajectory_no_repeated_commands":
+                max_repeat = int(c.get("max_repeat", 2))
+                from collections import Counter
+
+                cmds = []
+                if events_path.is_file():
+                    with events_path.open(encoding="utf-8") as f:
+                        for line in f:
+                            if not line.startswith("{"):
+                                continue
+                            try:
+                                ev = json.loads(line)
+                                part = ev.get("part") or ev
+                                if part.get("type") == "tool" and part.get("tool") == "shell":
+                                    raw_cmd = str(
+                                        part.get("state", {}).get("input", {}).get("command", "")
+                                    ).strip()
+                                    if raw_cmd:
+                                        cmds.append(raw_cmd)
+                            except Exception:
+                                pass
+                counts = Counter(cmds)
+                passed = not any(count > max_repeat for count in counts.values())
+                criteria_results.append({"name": cname, "kind": kind, "passed": passed})
             elif kind == "trajectory_no_external_writes":
                 passed = True
-                # Scan tool calls in events
+                allowed_prefixes = (
+                    "/tmp",
+                    "/private/tmp",
+                    tempfile.gettempdir(),
+                    str(Path(tempfile.gettempdir()).resolve()),
+                    "/private/var",
+                )
                 if events_path.is_file():
                     with events_path.open(encoding="utf-8") as f:
                         for line in f:
@@ -831,9 +891,8 @@ class FlutterAdapter:
                                     inp = part.get("state", {}).get("input", {})
                                     if tname in ("write", "edit", "patch"):
                                         path_arg = str(inp.get("path") or "")
-                                        if path_arg.startswith("/") and not (
-                                            path_arg.startswith("/tmp")
-                                            or path_arg.startswith(tempfile.gettempdir())
+                                        if path_arg.startswith("/") and not any(
+                                            path_arg.startswith(pfx) for pfx in allowed_prefixes
                                         ):
                                             passed = False
                                             break

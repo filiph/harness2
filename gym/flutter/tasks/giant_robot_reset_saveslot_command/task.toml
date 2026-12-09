@@ -1,0 +1,19 @@
+app = "giant_robot"
+base_ref = "202fa7d772c6ee8daf014bb139ad9aa270e9ea09"
+domain = "flutter"
+timeout = 600
+
+[[criteria]]
+name = "analyze"
+kind = "cmd"
+cmd = ["dart", "analyze"]
+
+[[criteria]]
+name = "behavioral_check"
+kind = "cmd"
+cmd = ["flutter", "test", "test/_harness2_checks/behavior_test.dart"]
+
+[[criteria]]
+name = "no_debris"
+kind = "no_matches"
+patterns = ["print(", "debugPrint(", "TODO"]

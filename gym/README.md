@@ -41,7 +41,7 @@ pip install -e .
 # 2. Configure your models in .env
 cat << 'EOF' > .env
 HARNESS2_SOLVER_MODEL=openrouter/deepseek/deepseek-v4.1-flash-1017#high
-HARNESS2_IMPROVER_MODEL=openrouter/google/gemini-4-neon#xhigh
+HARNESS2_IMPROVER_MODEL=openrouter/google/gemini-4-hydrogen
 OPENROUTER_API_KEY=sk-or-v1-your-key-here
 EOF
 

@@ -23,7 +23,7 @@ The workflow is an offline three-stage **Breeding Cycle**:
 - **Scoring:** 100% deterministic replay-based **Checks** inside `score()` (`dart analyze`, existing `dart test`/`flutter test`, hidden behavioral tests, diff hygiene checks), cached on `(diff_hash, checks_hash)` so improved checks re-grade existing diffs for $0. No judge LLM (`needs_judge_model = False`). Visual screenshot rendering (`shots/*.png`) and `harness2-review` human scoring are deferred to v2.
 - **Models:**
   - Solver: `openrouter/deepseek/deepseek-v4.1-flash-1017#high`
-  - Improver (proposer / composer / selector / reflector / consolidator): `openrouter/google/gemini-4-neon#xhigh`
+  - Improver (proposer / composer / selector / reflector / consolidator): `openrouter/google/gemini-4-hydrogen`
 
 ---
 

@@ -1,4 +1,5 @@
 repo = "~/dev/dashy"
 toolchain = "flutter"
+seed = "seed/dashy"
 setup = [["flutter", "pub", "get"]]
 setup_offline = [["flutter", "pub", "get", "--offline"]]

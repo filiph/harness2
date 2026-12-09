@@ -24,6 +24,7 @@ import sys
 import tempfile
 from pathlib import Path
 
+from .. import config
 from ..benchmarks.flutter import FlutterAdapter
 from ..core import schedule as SCHED
 from ..core import tree as HT
@@ -154,7 +155,12 @@ def consolidate(
         # Set up proposer
         prop = proposer
         if prop is None:
-            spec = resolve_channel_model("opencode_v2", None, effort="high")
+            model = (
+                config.PROPOSER_MODEL_BY_CHANNEL.get("opencode_v2")
+                or config.IMPROVER_MODEL
+                or "openrouter/google/gemini-4-hydrogen"
+            )
+            spec = resolve_channel_model("opencode_v2", model, effort="")
             prop = Proposer(spec)
 
         # Run consolidation session with validation retry

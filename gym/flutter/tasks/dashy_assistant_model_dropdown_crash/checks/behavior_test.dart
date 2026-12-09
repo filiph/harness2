@@ -5,7 +5,7 @@ import 'package:dashy/core/user/settings.dart';
 import 'package:dashy/core/user/user_view_model.dart';
 import 'package:dashy/features/profile/assistant_settings_screen.dart';
 
-class _FakeUserViewModel extends ChangeNotifier implements UserViewModel {
+class _FakeUserViewModel implements UserViewModel {
   @override
   final ValueNotifier<AssistantSettings> assistantSettings =
       ValueNotifier<AssistantSettings>(
@@ -35,7 +35,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          home: ChangeNotifierProvider<UserViewModel>.value(
+          home: Provider<UserViewModel>.value(
             value: fakeVm,
             child: const AssistantSettingsScreen(),
           ),

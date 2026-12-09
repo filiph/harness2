@@ -66,6 +66,10 @@ _Avoid_: problem, case, commit pair
 A deterministic verification criterion (such as static analysis, existing tests, a hidden behavioral test, a diff hygiene rule, or a trajectory hygiene rule) run against a collected diff or execution trajectory during scoring, never exposed to the solver or improver.
 _Avoid_: rubric, grader test, metric
 
+**Trajectory Hygiene Check**:
+A deterministic **Check** that scans the execution trajectory (`events.jsonl`) during scoring for anti-patterns—such as repetitive identical command loops, off-workspace exploration, or destructive commands—without using an LLM.
+_Avoid_: agent lint, trajectory audit, behavioral metric
+
 ## Example Dialogue
 
 **Developer**: I finished running the training tasks — can I promote the last task's harness straight into my Flutter apps?

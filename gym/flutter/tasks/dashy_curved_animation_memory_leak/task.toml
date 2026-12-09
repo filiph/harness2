@@ -1,0 +1,19 @@
+app = "dashy"
+base_ref = "09a3f6ea4d8001e39f070a98277e1ee55f0ec635"
+domain = "flutter"
+timeout = 600
+
+[[criteria]]
+name = "analyze"
+kind = "cmd"
+cmd = ["dart", "analyze"]
+
+[[criteria]]
+name = "no_curved_animation_in_build"
+kind = "no_matches"
+patterns = ["CurvedAnimation("]
+
+[[criteria]]
+name = "no_debris"
+kind = "no_matches"
+patterns = ["print(", "debugPrint(", "TODO"]

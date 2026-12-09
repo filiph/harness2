@@ -1,0 +1,20 @@
+{
+  "benchmark": "flutter",
+  "seed": 42,
+  "train_fraction": 0.636,
+  "train": [
+    "bespoke_news_async_error_display",
+    "dashy_curved_animation_memory_leak",
+    "giant_robot_cap_acceleration_velocity",
+    "giant_robot_prevent_loadout_collision",
+    "giant_robot_reset_saveslot_command",
+    "giant_robot_run_start_null_loadout_assertion",
+    "giant_robot_weapon_codename_display"
+  ],
+  "test": [
+    "dashy_assistant_model_dropdown_crash",
+    "dashy_order_tracking_progress",
+    "giant_robot_ai_component_early_access_crash",
+    "unsure_degenerate_range_simplification"
+  ]
+}

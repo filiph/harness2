@@ -1,0 +1,19 @@
+name: unsure
+description: >
+  An easy to use probabilistic notation, and a package that can parse it
+  and calculate with it.
+version: 0.5.0
+homepage: https://github.com/filiph/unsure
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  args: ^2.5.0
+  petitparser: ^7.1.0
+  t_stats: ^4.0.0
+  meta: ^1.12.0
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.0

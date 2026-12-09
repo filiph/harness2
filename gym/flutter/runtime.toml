@@ -33,6 +33,11 @@ allow_patterns = []
 name = "no_external_writes"
 kind = "trajectory_no_external_writes"
 
+[[default_criteria]]
+name = "no_wheel_spinning"
+kind = "trajectory_no_repeated_commands"
+max_repeat = 2
+
 [mcp.servers.dart-mcp]
 enabled = true
 type = "local"

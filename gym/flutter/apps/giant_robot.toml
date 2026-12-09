@@ -1,4 +1,5 @@
 repo = "~/dev/giant_robot"
 toolchain = "flutter"
+seed = "seed/giant_robot"
 setup = [["flutter", "pub", "get"]]
 setup_offline = [["flutter", "pub", "get", "--offline"]]
