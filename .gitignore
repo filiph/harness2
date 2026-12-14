@@ -18,6 +18,17 @@ __pycache__/
 !/dependencies/PINNED.md
 !/dependencies/ASSETS.json
 
+# Substrate app seed credentials and sensitive files
+gym/flutter/seed/**/firebase_options.dart
+gym/flutter/seed/**/credentials.json
+gym/flutter/seed/**/google-services.json
+gym/flutter/seed/**/GoogleService-Info.plist
+gym/flutter/seed/**/service_account*.json
+gym/flutter/seed/**/*.env*
+gym/flutter/seed/**/*.key
+gym/flutter/seed/**/*.secret
+gym/flutter/seed/**/*.pem
+
 # macOS
 .DS_Store
 
