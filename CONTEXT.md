@@ -10,9 +10,21 @@ A breeding ground built on Harness² for iteratively evolving a reusable Flutter
 A self-contained collection of instructions, guardrails, memory, tool guidance, skills, subagents, helper scripts, and plugins that shapes how a fixed model works.
 _Avoid_: agent config, prompt pack, base tree
 
+**Base Harness**:
+The language-agnostic core of an **Execution Harness** consisting strictly of generic system instructions, universal operational guardrails, and persistent machine memory, devoid of domain-specific idioms or artificial benchmark restrictions.
+_Avoid_: core prompt, system base, default prompt
+
 **Canonical Harness**:
-A single reusable **Execution Harness** intended for everyday Flutter and Dart work across many repositories, rather than tuned to one task.
+A single reusable **Execution Harness** intended for everyday engineering work across repositories, pairing a **Base Harness** with modular domain **Skills** and **Subagents** rather than tuned to one task.
 _Avoid_: promoted tree, master harness, final harness
+
+**Skill**:
+A modular, on-demand capability directory containing a `SKILL.md` instruction manual, frontmatter description for native discovery, and self-contained helper scripts.
+_Avoid_: tool guide, prompt module, recipe, manual
+
+**Subagent**:
+An isolated, delegated agent spawned in a child session with its own prompt and context window, used for high-noise subtasks like codebase exploration or pre-submission review to keep the primary session lean.
+_Avoid_: worker agent, child prompt, secondary persona
 
 **Generation**:
 A numbered milestone of the **Canonical Harness** (`H_0`, `H_1`, ...); each new **Generation** can evolve from an earlier one or start fresh from `H_0`.
@@ -66,9 +78,17 @@ _Avoid_: problem, case, commit pair
 A deterministic verification criterion (such as static analysis, existing tests, a hidden behavioral test, a diff hygiene rule, or a trajectory hygiene rule) run against a collected diff or execution trajectory during scoring, never exposed to the solver or improver.
 _Avoid_: rubric, grader test, metric
 
+**Yardstick**:
+A qualitative guidance text provided to the improver during **Discovery** describing what good engineering process and code craft look like (e.g. defensive assertions, member ordering, logging parity) without requiring custom deterministic checks.
+_Avoid_: rubric, scoring prompt, grading criteria
+
 **Trajectory Hygiene Check**:
 A deterministic **Check** that scans the execution trajectory (`events.jsonl`) during scoring for anti-patterns—such as repetitive identical command loops, off-workspace exploration, or destructive commands—without using an LLM.
 _Avoid_: agent lint, trajectory audit, behavioral metric
+
+**Gym Confinement**:
+A benchmark-only prompt directive injected during **Discovery** and **Evaluation** that restricts tool interactions strictly to the workspace and temporary directories, preventing benchmark data leakage without contaminating the **Canonical Harness**.
+_Avoid_: prompt lockdown, sandbox rule, test-bed guardrail
 
 ## Example Dialogue
 

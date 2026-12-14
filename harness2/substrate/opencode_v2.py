@@ -82,6 +82,7 @@ OPENCODE_V2_SURFACE = SurfaceSpec(
             "`description:`. -->\n",
         ),
     ),
+    require_skill_triggers=False,
 )
 
 

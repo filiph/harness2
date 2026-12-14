@@ -75,14 +75,17 @@ FLUTTER_PROMPTS = BenchPrompts(
     ),
     dom_levers=(
         "- apply Dart 3 patterns, sound null safety, and clean widget tree structures\n"
-        "- follow idiomatic state management and API design established in the repository\n"
+        "- follow idiomatic state management, defensive preconditions, and logging parity\n"
+        "- maintain class member ordering (constructors top, public before private)\n"
         "- add or update unit and widget tests verifying both success and edge cases\n"
         "- preserve existing public interfaces and error handling semantics"
     ),
     yardstick=(
         "Did the run diagnose cleanly without wheel-spinning (no repetitive tool loops, no redundant "
-        "analyzer or git stash runs), make scoped idiomatic edits, verify accurately with targeted "
-        "tests, and inspect the final diff for cleanliness?"
+        "analyzer runs), make scoped idiomatic edits with defensive preconditions and fail-fast invariants, "
+        "maintain class member ordering (constructors at the top, public methods before private helpers), "
+        "maintain logging parity when peer classes use package:logging, verify accurately with targeted "
+        "tests without weakening assertions, and inspect the final diff for cleanliness?"
     ),
     selection_checks=(
         "Prefer the change that directly satisfies the request with clean, idiomatic Flutter/Dart code; "
@@ -393,6 +396,11 @@ def make_spec(runs_root: Path | None = None) -> BenchSpec:
     )
 
 
+GYM_CONFINEMENT_BANNER = """# Benchmark Confinement Rules (Gym Run)
+
+For this benchmark run, target `read`, `write`, `edit`, `glob`, `grep`, and `shell` strictly at the workspace repository and temporary directories (`/tmp`, `$TMPDIR`). Never inspect off-workspace paths, git history from previous benchmark runs, or query external networks."""
+
+
 class FlutterAdapter:
     """Benchmark adapter for Flutter & Dart gym using OpenCode V2."""
 
@@ -593,7 +601,7 @@ class FlutterAdapter:
             stage_s, base_sha = stage_workspace(app_cfg, task_cfg.base_ref, tmp_ws)
 
             # 2. Render harness tree into separate render dir
-            manifest = render_opencode_v2_tree(h_dir, tmp_render)
+            manifest = render_opencode_v2_tree(h_dir, tmp_render, header=GYM_CONFINEMENT_BANNER)
 
             # 3. Write isolated rollout config
             write_rollout_config(

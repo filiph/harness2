@@ -58,6 +58,7 @@ class SurfaceSpec:
     reject_empty_always_on: bool = False
 
     stubs: tuple[tuple[str, str], ...] = ()
+    require_skill_triggers: bool = True
 
 
 @lru_cache(maxsize=8)
@@ -194,6 +195,8 @@ def autotrigger(surface: SurfaceSpec, tree: Tree, *, always_on_max: int | None =
 
     A line that would push the body over the always-on cap is skipped instead.
     """
+    if not surface.require_skill_triggers:
+        return []
     cap = surface.always_on_max if always_on_max is None else always_on_max
     body = always_on_text(surface, tree)
     fixed: list[str] = []
@@ -289,7 +292,7 @@ def _check_skills(surface: SurfaceSpec, tree: Tree, body: str, errs: list[str]) 
                 f"trigger line naming `{name}` stops matching; drop the `name:` line "
                 f"or make it `name: {name}`"
             )
-        if name not in body:
+        if surface.require_skill_triggers and name not in body:
             errs.append(
                 f"skill '{name}' is never named in the always-on text, so the agent "
                 f"will not know to invoke it — an untriggered skill is dead weight. "
@@ -330,6 +333,12 @@ def _check_script_refs(
             if ref.rsplit("/", 1)[-1] in reserved_scripts:
                 continue
             if ref not in have:
+                skill_match = r["skill"].fullmatch(rel)
+                if skill_match:
+                    skill_name = skill_match.group(1)
+                    rel_ref = f"{surface.skill_dir}/{skill_name}/{ref}"
+                    if rel_ref in have:
+                        continue
                 errs.append(f"{rel} invokes `{ref}` but that file is not in the harness")
 
 

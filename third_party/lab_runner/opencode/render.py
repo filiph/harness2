@@ -58,6 +58,11 @@ above — where they conflict, **these win**:
 
    which prints the extracted text. `read` is still the right tool for plain
    text, markdown, and code.
+
+4. **Workspace Confinement.** For this benchmark run, target `read`, `write`,
+   `edit`, `glob`, `grep`, and `shell` strictly at the workspace repository and
+   temporary directories (`/tmp`, `$TMPDIR`). Never inspect off-workspace paths,
+   git history from previous benchmark runs, or query external networks.
 """
 
 
@@ -184,7 +189,7 @@ def _script_doc(p: Path) -> str:
         m = _DOCSTRING.search(p.read_text(encoding="utf-8", errors="replace"))
     except OSError:
         return "helper script"
-    return m.group(1).strip().rstrip('"\'')[:120] if m else "helper script"
+    return m.group(1).strip().rstrip("\"'")[:120] if m else "helper script"
 
 
 def _tree_names(harness_dir: Path, pattern: str) -> list[str]:
@@ -212,7 +217,7 @@ def _blank_ts_literals(src: str) -> str:
                 if src[j] == c:
                     break
                 j += 1
-            if not _IDENT.fullmatch(src[i + 1:j]):
+            if not _IDENT.fullmatch(src[i + 1 : j]):
                 for k in range(i + 1, min(j, n)):
                     if src[k] != "\n":
                         out[k] = " "

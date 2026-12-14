@@ -149,12 +149,17 @@ class SurfaceTests(unittest.TestCase):
         tree["skills/demo/SKILL.md"] = "---\nname: other\ndescription: demo\n---\n"
         with self.assertRaises(ValueError):
             HT.validate(OPENCODE_V2_SURFACE, tree)
+        # require_skill_triggers=False for OpenCode V2: skills do NOT require a trigger in guardrails.md
         tree = _tree_dict()
         del tree["guardrails.md"]
-        tree["guardrails.md"] = "Never commit.\n"  # no trigger line naming the skill
+        tree["guardrails.md"] = "Never commit.\n"
+        census = HT.validate(OPENCODE_V2_SURFACE, tree)
+        self.assertEqual(census["skills"], 1)
+        # But description is still mandatory:
+        tree["skills/demo/SKILL.md"] = "---\nname: demo\n---\n"
         with self.assertRaises(ValueError) as ctx:
             HT.validate(OPENCODE_V2_SURFACE, tree)
-        self.assertIn("demo", str(ctx.exception))
+        self.assertIn("description:", str(ctx.exception))
 
     def test_validate_enforces_subagent_mode(self):
         tree = _tree_dict()
