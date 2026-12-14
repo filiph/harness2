@@ -57,7 +57,7 @@ A static, zero-adaptation comparison of a candidate **Generation** against its b
 _Avoid_: test sweep, holdout adaptation
 
 **Promotion**:
-Publishing a verified **Generation** as the active **Canonical Harness** for daily Flutter and Dart development.
+Publishing a verified **Generation** as the active **Canonical Harness** for daily Flutter and Dart development by syncing bred capabilities into the local skills repository (`~/dev/filiph-skills/harness2/`) for review before linking into OpenCode.
 _Avoid_: deployment, installation
 
 **Domain**:

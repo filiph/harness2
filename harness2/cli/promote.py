@@ -29,7 +29,7 @@ from ..core import runmark as RM
 from ..core import tree as HT
 from ..substrate.opencode_v2 import OPENCODE_V2_SURFACE, render_opencode_v2_tree
 
-DEFAULT_CENTRAL_DEST = Path.home() / ".config" / "opencode" / "flutter-harness"
+DEFAULT_CENTRAL_DEST = Path.home() / "dev" / "filiph-skills" / "harness2"
 
 DEFAULT_SHELL_GUARDRAILS = [
     {"action": "shell", "resource": "git commit *", "effect": "deny"},
@@ -112,11 +112,47 @@ def promote_central(tree_dir: Path, dest_dir: Path) -> Path:
             json.dumps(meta, indent=2) + "\n", encoding="utf-8"
         )
 
+        readme_content = f"""# Harness2 Promoted Generation: {tree_dir.name}
+
+Promoted from `{tree_dir}` (fingerprint `{fp}`) on {now}.
+Source repository: `~/dev/harness2`
+
+## Components
+- `skills/`: Bred domain skills ({len(manifest.skill_names)} skills: {", ".join(manifest.skill_names)})
+- `agents/`: Bred subagents ({len(manifest.subagent_names)} agents: {", ".join(manifest.subagent_names)})
+- `AGENTS.md`: Generic Base Harness standing instructions
+
+## Deployment
+1. Inspect the git diff inside `~/dev/filiph-skills`:
+   ```sh
+   cd {dest_dir.parent}
+   git status
+   git diff
+   ```
+2. When satisfied, deploy via `link.sh`:
+   ```sh
+   ./link.sh
+   ```
+"""
+        (tmp_stage / "README.md").write_text(readme_content, encoding="utf-8")
+        if (tmp_stage / "INSTRUCTIONS.md").is_file():
+            shutil.copy2(tmp_stage / "INSTRUCTIONS.md", tmp_stage / "AGENTS.md")
+
         # Swap into dest_dir safely
         dest_dir.mkdir(parents=True, exist_ok=True)
-        for item in ("INSTRUCTIONS.md", "skills", "agents", "scripts", "PROMOTED.json"):
+        for item in (
+            "AGENTS.md",
+            "INSTRUCTIONS.md",
+            "skills",
+            "agents",
+            "scripts",
+            "PROMOTED.json",
+            "README.md",
+        ):
             src = tmp_stage / item
             dst = dest_dir / item
+            if not src.exists():
+                continue
             if dst.is_dir():
                 shutil.rmtree(dst)
             elif dst.is_file():
@@ -125,7 +161,16 @@ def promote_central(tree_dir: Path, dest_dir: Path) -> Path:
                 shutil.copytree(src, dst)
             elif src.is_file():
                 shutil.copy2(src, dst)
+
         print(f"Promoted {tree_dir.name} -> {dest_dir}")
+        print(f"  Skills: {', '.join(manifest.skill_names)}")
+        print(f"  Agents: {', '.join(manifest.subagent_names)}")
+        print(f"  Base Prompt: {dest_dir / 'AGENTS.md'}")
+        print()
+        print(
+            "Next step: inspect changes in ~/dev/filiph-skills (e.g. `git status`, `git diff`), then run:"
+        )
+        print(f"  cd {dest_dir.parent} && ./link.sh")
         return dest_dir
     finally:
         shutil.rmtree(tmp_stage, ignore_errors=True)
