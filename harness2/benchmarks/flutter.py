@@ -613,7 +613,7 @@ class FlutterAdapter:
             )
 
             # 4. Prepare env and auth fallback
-            model_id = config.SOLVER_MODEL_OC or "openrouter/deepseek/deepseek-v4.1-flash-1017#high"
+            model_id = config.SOLVER_MODEL_OC or "openrouter/deepseek/deepseek-v4.1-flash-1214"
             env = {
                 **config.scrub_env(keep=config.provider_keys(model_id)),
                 "PATH": os.environ.get("PATH", ""),
