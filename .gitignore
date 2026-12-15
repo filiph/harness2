@@ -32,3 +32,4 @@ gym/flutter/seed/**/*.pem
 # macOS
 .DS_Store
 
+/uv.lock
