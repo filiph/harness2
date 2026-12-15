@@ -11,9 +11,11 @@ The Harness² recursion ("^2") loop learns not only how to synthesize better har
   1. Always-on prompts (`systemprompt.md`, `guardrails.md`) remain strictly lean and high-level. OpenCode discovers skills dynamically from their frontmatter descriptions. No procedural trigger lists.
   2. All helper scripts live strictly inside their respective skill (`skills/<skill_name>/scripts/<helper>.py`). The harness root `scripts/` is never populated.
   3. Holdout evaluation is a hard gate for **human inspection**. Autonomous LLM operators must never execute `harness2-promote`. `harness2-eval` terminates with an explicit stop notice directing the user to review the evaluation report.
+  4. **Strict Experimental Model Invariance**: The default models for solver and improver (`gemini-4-hydrogen`, etc.) are sacred scientific control variables and budgetary boundaries (e.g. Neon is significantly more expensive than Hydrogen). An agent must NEVER modify model constants or framework defaults in code without explicit user instructions. If an endpoint encounters a transient failure, the agent must halt and ask the user rather than patching code defaults.
 
 ## Consequences
 
 - Candidate harnesses are judged holistically on accuracy, wall-clock time, step efficiency, and cost. A candidate that ties on accuracy but regresses on efficiency must be rejected.
 - `CONSOLIDATE_MISSION` strictly forbids re-introducing procedural skill triggers or root scripts into synthesized candidates.
 - Autonomous agents driving `harness2` stop after `harness2-eval` and present the comparative table to the human operator for review rather than proceeding to `harness2-promote`.
+- Engine defaults for models remain immutable scientific controls; experimental overrides belong strictly in runtime configuration or environment variables upon explicit human direction.

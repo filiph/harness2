@@ -378,8 +378,13 @@ def stage_workspace(app: AppConfig, base_ref: str, dest: Path) -> tuple[float, s
 def make_spec(runs_root: Path | None = None) -> BenchSpec:
     runs = runs_root or (config.RUNS / "flutter")
     model = config.PROPOSER_MODEL_BY_CHANNEL.get("opencode_v2") or config.IMPROVER_MODEL
+    # CRITICAL EXPERIMENTAL INVARIANT: NEVER change the default model string below
+    # without explicit user consent. In this scientific breeding harness, changing
+    # models alters experimental control variables and can incur massive unexpected costs
+    # (e.g. Gemini Neon is significantly more expensive than Hydrogen). If an endpoint is
+    # temporarily unavailable, stop and ask the user or override via HARNESS2_IMPROVER_MODEL.
     channel = resolve_channel_model(
-        "opencode_v2", model or "openrouter/google/gemini-4-neon", effort=""
+        "opencode_v2", model or "openrouter/google/gemini-4-hydrogen", effort=""
     )
     return BenchSpec(
         name="flutter",
@@ -613,6 +618,7 @@ class FlutterAdapter:
             )
 
             # 4. Prepare env and auth fallback
+            # CRITICAL EXPERIMENTAL INVARIANT: Do not alter the default solver model without asking.
             model_id = config.SOLVER_MODEL_OC or "openrouter/deepseek/deepseek-v4.1-flash-1214"
             env = {
                 **config.scrub_env(keep=config.provider_keys(model_id)),

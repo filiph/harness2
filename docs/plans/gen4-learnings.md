@@ -57,3 +57,7 @@ When building **`gen5`**:
    - An agent driving the harness must NEVER execute `harness2-promote`. It must report the evaluation results, provide an objective comparative analysis across all metrics (accuracy, wall clock, turns, cost), and await explicit human instructions.
 4. **Holistic Win Criteria**:
    - A candidate is only considered superior if it improves accuracy OR achieves identical accuracy with strictly lower latency, fewer turns, and lower cost.
+5. **Strict Experimental Model Invariance**:
+   - NEVER touch or modify default model constants in code (`harness2/benchmarks/flutter.py`).
+   - Models are foundational scientific control variables in breeding and evaluation, with major cost and capability implications (e.g. Gemini Neon is significantly more expensive than Hydrogen).
+   - If an endpoint fails during preflight or a run, STOP and ask the human operator. Never silently alter engine defaults to bypass a transient error.
