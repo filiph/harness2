@@ -47,9 +47,8 @@ Synthesize ONE compact, general-purpose canonical harness that will be used acro
 2. STRIP all single-task or single-repository specifics (e.g. private app package names like `package:my_app/...`, local file paths, task-specific classes or bug fixes). Public ecosystem packages (like `flutter_test`, `riverpod`, `path`, `freezed`, `go_router`) are welcome whenever the guidance transfers across repositories.
 3. PRESERVE or ADD verified local machine and environment facts in `LongTermMEMORY.md` or `tool_descriptions/tool_guidance.md` (e.g. installed CLI tools and locations, macOS command nuances, slow commands like cold `flutter test` or `build_runner`, daemon quirks) since this harness is bred for this computer.
 4. Deduplicate overlapping skills and guardrails; keep always-on prose lean and well under the 24,000 character cap.
-5. Every skill must have a trigger line in `systemprompt.md` or `guardrails.md`:
-   - When <the situation this skill handles>, load the `<name>` skill.
-6. Helper scripts must be stored in `scripts/<name>.py` (or within a skill's directory) and must compile cleanly.
+5. DO NOT BUREAUCRATIZE the always-on prompts (`systemprompt.md`, `guardrails.md`). NEVER add hardcoded skill trigger lists or conditional "When X, load Y" bullet points. OpenCode discovers skills dynamically from their frontmatter descriptions. Forcing procedural skill invocation bloats turns, doubles latency, and severely regresses performance on straightforward tasks.
+6. ALL helper scripts MUST live strictly inside their respective skill directory (`skills/<skill_name>/scripts/<helper>.py`). NEVER create or promote helper scripts in the root `scripts/` directory; keep the harness root clean and modular.
 
 # HOW TO OUTPUT
 Edit the files in `context/harness/` directly.

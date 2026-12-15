@@ -271,7 +271,11 @@ def main(argv: list[str] | None = None) -> int:
         md_text = "\n".join(lines)
         (out_dir / "eval_report.md").write_text(md_text + "\n", encoding="utf-8")
         print("\n" + md_text + "\n")
-        print(f"Detailed reports saved to: {out_dir}")
+        print(f"Detailed reports saved to: {out_dir}\n")
+        print("=" * 80)
+        print("STOP: Evaluation results are ready for HUMAN inspection.")
+        print("DO NOT PROMOTE AUTOMATICALLY. Candidate promotion requires human review.")
+        print("=" * 80)
         return 0
     except Exception as exc:
         print(f"error: {exc}", file=sys.stderr)

@@ -19,14 +19,13 @@
     - `bespoke_toolbar_error_dialog` (Train)
     - `dashy_responsive_bottom_bar_scaling` (Test)
   - Created split `gym/flutter/splits/v3.json` (10 train / 5 holdout test).
-- [x] **Breeding Cycle 4 (`gen4`)**:
+- [x] **Breeding Cycle 4 (`gen4`) Post-Mortem & Rejection**:
   - **Discovery**: Ran sweep across split `gym/flutter/splits/v3.json` (10 train tasks), capturing reflections and lessons into `runs/flutter-cycle4/`.
-  - **Consolidation**: Synthesized `gym/flutter/generations/gen4/` from `gen3` and the Experience Library:
-    - Fixed `sortdart` argument parsing bug (`args.constructors_first`).
-    - Added `is_sdk_deprecation_info` regex filter in `dart_verify.py` and guidance in `dart-verify-and-finish` to avoid distracting SDK deprecation warnings.
-    - Added explicit condition-action skill triggers across all workflow steps in `systemprompt.md`.
-    - Generalized `dart-state-invariants` by stripping private repo identifiers and adding compound assertion patterns.
-    - Mirrored helper scripts to root `scripts/` for robust access from both conventions.
+  - **Consolidation**: Synthesized `gym/flutter/generations/gen4/` from `gen3` and the Experience Library.
   - **Evaluation**: Static head-to-head evaluation on the 5 holdout tasks in `v3.json`:
-    - Graded 5/5, 80.36% partial pass rate, 20.0% all-pass rate, 0% tool error rate.
-  - **Promotion**: Promoted `gen4` to `~/dev/filiph-skills/harness2/` via `harness2-promote`.
+    - `gen3`: 80.36% partial, 20.0% all-pass, 44.3s wall time, 8.6 mean steps, $0.0337 total cost.
+    - `gen4`: 80.36% partial, 20.0% all-pass, 82.8s wall time, 12.4 mean steps, $0.0508 total cost.
+  - **Outcome**: **REJECTED.** `gen4` caused an 87% latency penalty, 44% more turns, and 50% cost hike for 0% accuracy gain due to bureaucratic skill triggers in `systemprompt.md` and root `scripts/`. Reverted active harness to `gen3`.
+  - **Learnings & ADR**: Formulated [`docs/adr/0005-anti-bureaucratization-and-promotion-gating.md`](../../docs/adr/0005-anti-bureaucratization-and-promotion-gating.md) and [`docs/plans/gen4-learnings.md`](../../docs/plans/gen4-learnings.md). Fixed `CONSOLIDATE_MISSION` in `harness2-consolidate` and added mandatory human inspection stop gate to `harness2-eval`.
+- [ ] **Breeding Cycle 5 (`gen5`)**:
+  - Synthesize candidate following ADR 0005: strictly no hardcoded skill triggers in `systemprompt.md`, no root `scripts/` (tooling lives in `skills/`), and mandatory human review before promotion.
