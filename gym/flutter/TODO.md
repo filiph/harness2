@@ -12,4 +12,10 @@
   - **Yardstick**: Updated domain improver yardstick with gen3 craft expectations (defensive fail-fast assertions, member ordering, logging parity).
   - **Evaluation**: Validated `gen3` on holdout tasks (5x faster, 0 timeouts, 50% fewer steps, 0% tool errors).
   - **Promotion**: Updated `harness2-promote` to publish to `~/dev/filiph-skills/harness2` with hand-written precedence in `link.sh`.
-- [ ] Task difficulty mining: probe additional complex commits from `filiph_dart_commits_2026`.
+- [x] Task difficulty mining: probe additional complex commits from `filiph_dart_commits_2026`.
+  - Added 4 Flutter tasks targeting `dashy` and `bespoke` with initial exploration / research requirements:
+    - `dashy_shader_variant_none_setting` (Train)
+    - `dashy_menu_item_card_add_to_cart` (Train)
+    - `bespoke_toolbar_error_dialog` (Train)
+    - `dashy_responsive_bottom_bar_scaling` (Test)
+  - Created split `gym/flutter/splits/v3.json` (10 train / 5 holdout test).
