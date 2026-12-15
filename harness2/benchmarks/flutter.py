@@ -379,7 +379,7 @@ def make_spec(runs_root: Path | None = None) -> BenchSpec:
     runs = runs_root or (config.RUNS / "flutter")
     model = config.PROPOSER_MODEL_BY_CHANNEL.get("opencode_v2") or config.IMPROVER_MODEL
     channel = resolve_channel_model(
-        "opencode_v2", model or "openrouter/google/gemini-4-hydrogen", effort=""
+        "opencode_v2", model or "openrouter/google/gemini-4-neon", effort=""
     )
     return BenchSpec(
         name="flutter",
