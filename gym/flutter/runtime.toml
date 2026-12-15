@@ -1,4 +1,5 @@
 opencode_bin = "opencode"
+base_generation = "gen3"
 solver_steps = 120
 improver_steps = 120
 default_timeout = 900
